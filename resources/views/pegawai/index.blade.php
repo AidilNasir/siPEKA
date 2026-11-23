@@ -200,12 +200,7 @@
                                     {{ strtoupper(substr($pegawai->nama, 0, 2)) }}
                                 </div>
                                 <div>
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <p class="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{{ $pegawai->nama }}</p>
-                                        @if(auth()->check() && auth()->user()->nip === $pegawai->nip)
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-100 text-sky-800 border border-sky-300">Anda</span>
-                                        @endif
-                                    </div>
+                                    <p class="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{{ $pegawai->nama }}</p>
                                     <p class="text-[11px] text-slate-400 font-mono">{{ $pegawai->nip }}</p>
                                 </div>
                             </div>

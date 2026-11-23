@@ -236,12 +236,7 @@
 
                         <!-- Pegawai -->
                         <td class="py-4 px-3">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <p class="font-bold text-slate-900">{{ $item->pegawai->nama ?? '-' }}</p>
-                                @if(auth()->check() && auth()->user()->nip === $item->nip)
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-100 text-sky-800 border border-sky-300">Anda</span>
-                                @endif
-                            </div>
+                            <p class="font-bold text-slate-900">{{ $item->pegawai->nama ?? '-' }}</p>
                             <p class="text-[11px] text-slate-400 font-mono">{{ $item->nip }}</p>
                             <span class="text-[10px] font-medium text-slate-500">{{ $item->pegawai->jabatan ?? '-' }}</span>
                         </td>

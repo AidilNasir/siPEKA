@@ -186,12 +186,7 @@
                     @forelse($plans as $plan)
                     <tr class="{{ auth()->check() && auth()->user()->nip === $plan->nip ? 'bg-sky-50/50' : 'hover:bg-slate-50/60' }} transition-colors">
                         <td class="py-4 pl-4 sm:pl-6 pr-3">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <p class="font-bold text-slate-900">{{ $plan->pegawai->nama ?? '-' }}</p>
-                                @if(auth()->check() && auth()->user()->nip === $plan->nip)
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-100 text-sky-800 border border-sky-300">Anda</span>
-                                @endif
-                            </div>
+                            <p class="font-bold text-slate-900">{{ $plan->pegawai->nama ?? '-' }}</p>
                             <p class="text-[11px] text-slate-400 font-mono">{{ $plan->nip }}</p>
                         </td>
                         <td class="py-4 px-3 text-slate-700 font-medium">
