@@ -20,7 +20,6 @@ class LaporanController extends Controller
             abort(403, 'Akses modul Laporan Monev hanya untuk Administrator Kepegawaian.');
         }
 
-        $isPegawai = false;
         $query = AnalisisKesenjangan::with('pegawai')->latest();
 
         $allAnalisis = $query->get();
