@@ -447,8 +447,7 @@
                     <span>Tahun Anggaran 2026</span>
                 </div>
 
-                <!-- Quick Export Excel Button (Pure icon with text, Admin only) -->
-                @if(Auth::check() && Auth::user()->isAdmin())
+                <!-- Quick Export Excel Button (Pure icon with text) -->
                 <a 
                     href="{{ route('laporan.exportExcel') }}" 
                     class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
@@ -460,7 +459,6 @@
                     </svg>
                     <span>Export Excel</span>
                 </a>
-                @endif
 
                 <!-- User Profile / Agency Logo with pure transparent logo and no role badge for Pegawai -->
                 <div class="flex items-center gap-2.5 sm:gap-3 pl-3 border-l border-slate-200">
