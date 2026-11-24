@@ -32,6 +32,16 @@ class Pegawai extends Model
     }
 
     /**
+     * Get all JP submissions for this ASN.
+     *
+     * @return HasMany<PengajuanJp, $this>
+     */
+    public function pengajuanJp(): HasMany
+    {
+        return $this->hasMany(PengajuanJp::class, 'nip', 'nip');
+    }
+
+    /**
      * Get the latest gap analysis record.
      */
     public function latestAnalisis(): ?AnalisisKesenjangan

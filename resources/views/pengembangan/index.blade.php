@@ -21,30 +21,73 @@
     }
 }">
 
-    <!-- Top KPI Cards (All icons have NO background box) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Target Akumulasi JP</span>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $totalTargetJp }} <span class="text-xs font-medium text-slate-400">JP</span></p>
-            <span class="text-[11px] text-slate-500">Standar 20 JP/ASN/Tahun</span>
+    <!-- Top KPI Cards (Compact, Balanced & Clean) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <!-- Card 1: Target Akumulasi JP -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Target Akumulasi JP</span>
+                <div class="text-slate-400 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalTargetJp }} <span class="text-xs font-medium text-slate-400">JP</span></p>
+                <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">Standar 20 JP/ASN/Tahun</p>
+            </div>
         </div>
 
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Realisasi Jam Pelajaran</span>
-            <p class="text-2xl font-extrabold text-[#091E3A] mt-1">{{ $totalRealisasiJp }} <span class="text-xs font-medium text-slate-400">JP</span></p>
-            <span class="text-[11px] text-indigo-600 font-bold">{{ $avgProgress }}% Tercapai</span>
+        <!-- Card 2: Realisasi Jam Pelajaran -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Realisasi Jam Pelajaran</span>
+                <div class="text-indigo-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-[#091E3A] tracking-tight">{{ $totalRealisasiJp }} <span class="text-xs font-medium text-slate-400">JP</span></p>
+                <p class="text-[11px] sm:text-xs text-indigo-600 font-bold mt-0.5">{{ $avgProgress }}% Tercapai</p>
+            </div>
         </div>
 
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tuntas Hak Min. 20 JP</span>
-            <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $completedCount }} <span class="text-xs font-medium text-slate-400">ASN</span></p>
-            <span class="text-[11px] text-emerald-600 font-semibold">{{ $totalPlans > 0 ? round(($completedCount / $totalPlans) * 100) : 0 }}% Telah Memenuhi</span>
+        <!-- Card 3: Tuntas Hak Min. 20 JP -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Tuntas Hak Min. 20 JP</span>
+                <div class="text-emerald-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">{{ $completedCount }} <span class="text-xs font-medium text-slate-400">ASN</span></p>
+                <p class="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-0.5">{{ $totalPlans > 0 ? round(($completedCount / $totalPlans) * 100) : 0 }}% Telah Memenuhi</p>
+            </div>
         </div>
 
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Ada Realisasi</span>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ $zeroCount }} <span class="text-xs font-medium text-slate-400">ASN</span></p>
-            <span class="text-[11px] text-amber-600 font-semibold">Perlu Penjadwalan Diklat</span>
+        <!-- Card 4: Belum Ada Realisasi -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Ada Realisasi</span>
+                <div class="text-amber-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 tracking-tight">{{ $zeroCount }} <span class="text-xs font-medium text-slate-400">ASN</span></p>
+                <p class="text-[11px] sm:text-xs text-amber-600 font-semibold mt-0.5">Perlu Penjadwalan Diklat</p>
+            </div>
         </div>
     </div>
 
@@ -80,8 +123,12 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('laporan.index') }}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#091E3A] text-white shadow-sm hover:bg-[#0e2c54]">
-                Cetak Rapor 20 JP
+            <a href="{{ route('pengajuan.index') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-400 hover:bg-amber-300 text-[#091E3A] shadow-sm flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Klaim Sertifikat JP</span>
             </a>
         </div>
     </div>
@@ -152,14 +199,14 @@
                 </a>
                 @else
                 <a 
-                    href="{{ route('laporan.index') }}" 
+                    href="{{ route('pengajuan.index') }}" 
                     class="h-[38px] px-3.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.98] text-[#091E3A] border border-slate-200 text-[11.5px] font-bold shadow-sm transition-all shrink-0 cursor-pointer"
                 >
                     <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <polyline points="14 2 14 8 20 8" />
                     </svg>
-                    <span>Rapor 20 JP</span>
+                    <span>Klaim Sertifikat JP</span>
                 </a>
                 @endif
             </div>

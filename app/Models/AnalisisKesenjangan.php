@@ -45,6 +45,16 @@ class AnalisisKesenjangan extends Model
     }
 
     /**
+     * Get all JP submissions linked to this gap analysis.
+     *
+     * @return HasMany<PengajuanJp, $this>
+     */
+    public function pengajuanJp(): HasMany
+    {
+        return $this->hasMany(PengajuanJp::class, 'analisis_kesenjangan_id');
+    }
+
+    /**
      * Calculate progress percentage of JP.
      */
     public function getJpProgressAttribute(): int

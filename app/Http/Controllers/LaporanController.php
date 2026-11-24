@@ -16,14 +16,12 @@ class LaporanController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $isPegawai = $user && $user->isPegawai();
-
-        $query = AnalisisKesenjangan::with('pegawai')->latest();
-
-        // Jika login sebagai Pegawai, batasi HANYA untuk rapor pegawai tersebut saja
-        if ($isPegawai && $user->nip) {
-            $query->where('nip', $user->nip);
+        if ($user && $user->isPegawai()) {
+            abort(403, 'Akses modul Laporan Monev hanya untuk Administrator Kepegawaian.');
         }
+
+        $isPegawai = false;
+        $query = AnalisisKesenjangan::with('pegawai')->latest();
 
         $allAnalisis = $query->get();
 
@@ -60,17 +58,13 @@ class LaporanController extends Controller
     public function exportExcel(Request $request): StreamedResponse
     {
         $user = $request->user();
-        $isPegawai = $user && $user->isPegawai();
+        if ($user && $user->isPegawai()) {
+            abort(403, 'Akses ekspor laporan hanya untuk Administrator.');
+        }
 
         $fileName = 'siPEKA_Monev_BPVP_Kendari_'.date('Ymd_His').'.xls';
-        if ($isPegawai && $user->nip) {
-            $fileName = 'Rapor_Monev_Personal_'.$user->nip.'_'.date('Ymd_His').'.xls';
-            $pegawaiRecords = Pegawai::where('nip', $user->nip)->get();
-            $analisisRecords = AnalisisKesenjangan::where('nip', $user->nip)->latest()->get();
-        } else {
-            $pegawaiRecords = Pegawai::orderBy('nama')->get();
-            $analisisRecords = AnalisisKesenjangan::with('pegawai')->latest()->get();
-        }
+        $pegawaiRecords = Pegawai::orderBy('nama')->get();
+        $analisisRecords = AnalisisKesenjangan::with('pegawai')->latest()->get();
 
         $headers = [
             'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
@@ -179,16 +173,12 @@ class LaporanController extends Controller
     public function exportCsv(Request $request): StreamedResponse
     {
         $user = $request->user();
-        $isPegawai = $user && $user->isPegawai();
+        if ($user && $user->isPegawai()) {
+            abort(403, 'Akses ekspor laporan hanya untuk Administrator.');
+        }
 
         $query = AnalisisKesenjangan::with('pegawai');
         $fileName = 'Analisis_Kesenjangan_'.date('Ymd_His').'.csv';
-
-        if ($isPegawai && $user->nip) {
-            $query->where('nip', $user->nip);
-            $fileName = 'Analisis_Kesenjangan_Personal_'.$user->nip.'_'.date('Ymd_His').'.csv';
-        }
-
         $records = $query->get();
 
         $headers = [
@@ -244,18 +234,12 @@ class LaporanController extends Controller
     public function exportPegawaiCsv(Request $request): StreamedResponse
     {
         $user = $request->user();
-        $isPegawai = $user && $user->isPegawai();
-
-        $query = Pegawai::query();
-        $fileName = 'Pegawai_BPVP_Kendari_'.date('Ymd_His').'.csv';
-
-        if ($isPegawai && $user->nip) {
-            $query->where('nip', $user->nip);
-            $fileName = 'Pegawai_Personal_'.$user->nip.'_'.date('Ymd_His').'.csv';
-        } else {
-            $query->orderBy('nama');
+        if ($user && $user->isPegawai()) {
+            abort(403, 'Akses ekspor laporan hanya untuk Administrator.');
         }
 
+        $query = Pegawai::orderBy('nama');
+        $fileName = 'Pegawai_BPVP_Kendari_'.date('Ymd_His').'.csv';
         $records = $query->get();
 
         $headers = [

@@ -33,12 +33,12 @@
 
             <!-- Action buttons for Pegawai -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a href="{{ route('laporan.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-all shadow-xs">
-                    <svg class="w-4 h-4 text-sky-200" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
+                <a href="{{ route('pengajuan.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091E3A] text-xs font-bold transition-all shadow-md shadow-amber-500/20 active:scale-[0.98]">
+                    <svg class="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span>Cetak Rapor</span>
+                    <span>Klaim Sertifikat JP</span>
                 </a>
                 <a href="{{ route('pengembangan.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-[#091E3A] hover:bg-slate-100 text-xs font-bold transition-all shadow-sm">
                     <span>Detail 20 JP</span>
@@ -298,97 +298,105 @@
     </div>
 
     <!-- 4 Overview Metric Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <!-- Card 1: Total ASN -->
-        <div class="group relative rounded-2xl bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xl hover:shadow-slate-200/50 border border-slate-200/70 transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['total_asn']['label'] }}</span>
-                <div class="text-blue-600 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
+        <div class="group relative rounded-2xl bg-white p-4 sm:p-4.5 shadow-2xs hover:shadow-md border border-slate-200/80 transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['total_asn']['label'] }}</span>
+                    <div class="text-blue-600 group-hover:scale-105 transition-transform shrink-0">
+                        <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
                 </div>
+                <div class="mt-2.5 sm:mt-3 flex items-baseline gap-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['total_asn']['value'] }}</span>
+                    <span class="text-xs font-bold text-emerald-600">
+                        {{ $metrics['total_asn']['change'] }}
+                    </span>
+                </div>
+                <p class="mt-1 text-[11px] sm:text-xs text-slate-400 font-medium">{{ $metrics['total_asn']['subtext'] }}</p>
             </div>
-            <div class="mt-4 flex items-baseline gap-2.5">
-                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['total_asn']['value'] }}</span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                    {{ $metrics['total_asn']['change'] }}
-                </span>
-            </div>
-            <p class="mt-2 text-xs text-slate-400 font-medium">{{ $metrics['total_asn']['subtext'] }}</p>
-            <div class="mt-3 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div class="mt-2.5 w-full bg-slate-100 h-1 rounded-full overflow-hidden">
                 <div class="bg-blue-600 h-full rounded-full" style="width: 100%"></div>
             </div>
         </div>
 
         <!-- Card 2: Asesmen Kesenjangan -->
-        <div class="group relative rounded-2xl bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xl hover:shadow-slate-200/50 border border-slate-200/70 transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['total_analisis']['label'] }}</span>
-                <div class="text-indigo-600 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                    </svg>
+        <div class="group relative rounded-2xl bg-white p-4 sm:p-4.5 shadow-2xs hover:shadow-md border border-slate-200/80 transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['total_analisis']['label'] }}</span>
+                    <div class="text-indigo-600 group-hover:scale-105 transition-transform shrink-0">
+                        <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                    </div>
                 </div>
+                <div class="mt-2.5 sm:mt-3 flex items-baseline gap-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['total_analisis']['value'] }}</span>
+                    <span class="text-xs font-bold text-indigo-600">
+                        {{ $metrics['total_analisis']['change'] }}
+                    </span>
+                </div>
+                <p class="mt-1 text-[11px] sm:text-xs text-slate-400 font-medium">{{ $metrics['total_analisis']['subtext'] }}</p>
             </div>
-            <div class="mt-4 flex items-baseline gap-2.5">
-                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['total_analisis']['value'] }}</span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                    {{ $metrics['total_analisis']['change'] }}
-                </span>
-            </div>
-            <p class="mt-2 text-xs text-slate-400 font-medium">{{ $metrics['total_analisis']['subtext'] }}</p>
-            <div class="mt-3 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div class="mt-2.5 w-full bg-slate-100 h-1 rounded-full overflow-hidden">
                 <div class="bg-indigo-600 h-full rounded-full" style="width: {{ min(100, round(($totalAnalisis / max(1, $totalPegawai)) * 100)) }}%"></div>
             </div>
         </div>
 
         <!-- Card 3: Memenuhi Hak 20 JP -->
-        <div class="group relative rounded-2xl bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xl hover:shadow-slate-200/50 border border-slate-200/70 transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['compliance_rate']['label'] }}</span>
-                <div class="text-emerald-600 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                        <polyline points="22 4 12 14.01 9 11.01" />
-                    </svg>
+        <div class="group relative rounded-2xl bg-white p-4 sm:p-4.5 shadow-2xs hover:shadow-md border border-slate-200/80 transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['compliance_rate']['label'] }}</span>
+                    <div class="text-emerald-600 group-hover:scale-105 transition-transform shrink-0">
+                        <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                    </div>
                 </div>
+                <div class="mt-2.5 sm:mt-3 flex items-baseline gap-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['compliance_rate']['value'] }}</span>
+                    <span class="text-xs font-bold text-emerald-600">
+                        {{ $metrics['compliance_rate']['change'] }}
+                    </span>
+                </div>
+                <p class="mt-1 text-[11px] sm:text-xs text-slate-400 font-medium">{{ $metrics['compliance_rate']['subtext'] }}</p>
             </div>
-            <div class="mt-4 flex items-baseline gap-2.5">
-                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['compliance_rate']['value'] }}</span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                    {{ $metrics['compliance_rate']['change'] }}
-                </span>
-            </div>
-            <p class="mt-2 text-xs text-slate-400 font-medium">{{ $metrics['compliance_rate']['subtext'] }}</p>
-            <div class="mt-3 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div class="mt-2.5 w-full bg-slate-100 h-1 rounded-full overflow-hidden">
                 <div class="bg-emerald-500 h-full rounded-full" style="width: {{ $totalAnalisis > 0 ? round(($memenuhiHak / $totalAnalisis) * 100) : 0 }}%"></div>
             </div>
         </div>
 
         <!-- Card 4: Butuh Intervensi -->
-        <div class="group relative rounded-2xl bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xl hover:shadow-slate-200/50 border border-slate-200/70 transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['need_intervention']['label'] }}</span>
-                <div class="text-amber-600 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                    </svg>
+        <div class="group relative rounded-2xl bg-white p-4 sm:p-4.5 shadow-2xs hover:shadow-md border border-slate-200/80 transition-all duration-300 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $metrics['need_intervention']['label'] }}</span>
+                    <div class="text-amber-600 group-hover:scale-105 transition-transform shrink-0">
+                        <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                    </div>
                 </div>
+                <div class="mt-2.5 sm:mt-3 flex items-baseline gap-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['need_intervention']['value'] }}</span>
+                    <span class="text-xs font-bold text-amber-600">
+                        {{ $metrics['need_intervention']['change'] }}
+                    </span>
+                </div>
+                <p class="mt-1 text-[11px] sm:text-xs text-slate-400 font-medium">{{ $metrics['need_intervention']['subtext'] }}</p>
             </div>
-            <div class="mt-4 flex items-baseline gap-2.5">
-                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $metrics['need_intervention']['value'] }}</span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100">
-                    {{ $metrics['need_intervention']['change'] }}
-                </span>
-            </div>
-            <p class="mt-2 text-xs text-slate-400 font-medium">{{ $metrics['need_intervention']['subtext'] }}</p>
-            <div class="mt-3 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div class="mt-2.5 w-full bg-slate-100 h-1 rounded-full overflow-hidden">
                 <div class="bg-amber-500 h-full rounded-full" style="width: {{ $totalAnalisis > 0 ? round(($dalamProses + $belumMemenuhi) / $totalAnalisis * 100) : 0 }}%"></div>
             </div>
         </div>

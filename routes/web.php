@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\PengajuanJpController;
 use App\Http\Controllers\RencanaPengembanganController;
 use App\Http\Controllers\StandarKompetensiController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.exportCsv');
     Route::get('/laporan/export-pegawai-csv', [LaporanController::class, 'exportPegawaiCsv'])->name('laporan.exportPegawaiCsv');
     Route::get('/reports', [LaporanController::class, 'index'])->name('reports.index');
+
+    // 6. Pengajuan & Verifikasi JP (Klaim Sertifikat Pegawai)
+    Route::get('/verifikasi-jp', [PengajuanJpController::class, 'index'])->name('pengajuan.index');
+    Route::post('/pengajuan-jp', [PengajuanJpController::class, 'store'])->name('pengajuan.store');
+    Route::post('/verifikasi-jp/{pengajuan}/approve', [PengajuanJpController::class, 'approve'])->name('pengajuan.approve');
+    Route::post('/verifikasi-jp/{pengajuan}/reject', [PengajuanJpController::class, 'reject'])->name('pengajuan.reject');
+    Route::get('/pengajuan-jp/{pengajuan}/sertifikat', [PengajuanJpController::class, 'downloadSertifikat'])->name('pengajuan.sertifikat');
 
     // Additional aliases for sidebar compatibility
     Route::get('/unit-kerja', [PegawaiController::class, 'index'])->name('units.index');

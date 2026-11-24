@@ -150,7 +150,7 @@
                 <!-- ================= PEGAWAI ASN NAVIGATION ================= -->
                 <!-- Group 1: Menu Pegawai -->
                 <div>
-                    <p class="px-4 text-[11px] font-extrabold uppercase tracking-widest text-sky-200/60 mb-3">Menu Pegawai</p>
+                    <p class="px-4 text-[11px] font-extrabold uppercase tracking-widest text-sky-200/60 mb-3">Portal Pegawai ASN</p>
                     <nav class="space-y-1.5">
                         <!-- Dashboard -->
                         <a 
@@ -201,13 +201,25 @@
                             </div>
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full {{ request()->routeIs('pengembangan*') ? 'bg-[#091E3A] text-white' : 'bg-emerald-400/20 text-emerald-300' }}">IDP</span>
                         </a>
-                    </nav>
-                </div>
 
-                <!-- Group 2: Data & Standar -->
-                <div>
-                    <p class="px-4 text-[11px] font-extrabold uppercase tracking-widest text-sky-200/60 mb-3">Data & Standar</p>
-                    <nav class="space-y-1.5">
+                        <!-- Klaim Sertifikat JP -->
+                        <a 
+                            href="{{ route('pengajuan.index') }}" 
+                            @click="if (window.innerWidth < 1024) sidebarOpen = false"
+                            class="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-bold rounded-2xl transition-all group {{ request()->routeIs('pengajuan*') ? 'bg-white text-[#091E3A] shadow-lg shadow-black/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                        >
+                            <div class="flex items-center gap-3.5">
+                                <svg class="w-5 h-5 stroke-[2] shrink-0 {{ request()->routeIs('pengajuan*') ? 'text-[#091E3A]' : 'text-slate-300 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="12" y1="18" x2="12" y2="12" />
+                                    <line x1="9" y1="15" x2="15" y2="15" />
+                                </svg>
+                                <span>Klaim Sertifikat JP</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full {{ request()->routeIs('pengajuan*') ? 'bg-[#091E3A] text-white' : 'bg-amber-400/20 text-amber-300' }}">Klaim</span>
+                        </a>
+
                         <!-- Profil Pegawai -->
                         <a 
                             href="{{ route('pegawai.index') }}" 
@@ -222,38 +234,6 @@
                                 <span>Profil Pegawai</span>
                             </div>
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full {{ request()->routeIs('pegawai*') ? 'bg-[#091E3A] text-white' : 'bg-white/10 text-slate-300' }}">ASN</span>
-                        </a>
-
-                        <!-- Standar SKJ Jabatan -->
-                        <a 
-                            href="{{ route('kompetensi.index') }}" 
-                            @click="if (window.innerWidth < 1024) sidebarOpen = false"
-                            class="flex items-center gap-3.5 px-4 py-3 text-xs sm:text-sm font-bold rounded-2xl transition-all group {{ request()->routeIs('kompetensi*') ? 'bg-white text-[#091E3A] shadow-lg shadow-black/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
-                        >
-                            <svg class="w-5 h-5 stroke-[2] shrink-0 {{ request()->routeIs('kompetensi*') ? 'text-[#091E3A]' : 'text-slate-300 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                            </svg>
-                            <span>Standar SKJ</span>
-                        </a>
-                    </nav>
-                </div>
-
-                <!-- Group 3: Laporan & Cetak -->
-                <div>
-                    <p class="px-4 text-[11px] font-extrabold uppercase tracking-widest text-sky-200/60 mb-3">Laporan & Cetak</p>
-                    <nav class="space-y-1.5">
-                        <a 
-                            href="{{ route('laporan.index') }}" 
-                            @click="if (window.innerWidth < 1024) sidebarOpen = false"
-                            class="flex items-center gap-3.5 px-4 py-3 text-xs sm:text-sm font-bold rounded-2xl transition-all group {{ request()->routeIs('laporan*') || request()->routeIs('reports*') ? 'bg-white text-[#091E3A] shadow-lg shadow-black/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
-                        >
-                            <svg class="w-5 h-5 stroke-[2] shrink-0 {{ request()->routeIs('laporan*') || request()->routeIs('reports*') ? 'text-[#091E3A]' : 'text-slate-300 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                            </svg>
-                            <span>Laporan Monev</span>
                         </a>
                     </nav>
                 </div>
@@ -311,6 +291,31 @@
                                 <span>Pemenuhan 20 JP</span>
                             </div>
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full {{ request()->routeIs('pengembangan*') ? 'bg-[#091E3A] text-white' : 'bg-emerald-400/20 text-emerald-300' }}">IDP</span>
+                        </a>
+
+                        <!-- Verifikasi Klaim JP (Opsi A) -->
+                        <a 
+                            href="{{ route('pengajuan.index') }}" 
+                            @click="if (window.innerWidth < 1024) sidebarOpen = false"
+                            class="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-bold rounded-2xl transition-all group {{ request()->routeIs('pengajuan*') ? 'bg-white text-[#091E3A] shadow-lg shadow-black/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                        >
+                            <div class="flex items-center gap-3.5">
+                                <svg class="w-5 h-5 stroke-[2] shrink-0 {{ request()->routeIs('pengajuan*') ? 'text-[#091E3A]' : 'text-slate-300 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M9 11l3 3L22 4" />
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                </svg>
+                                <span>Verifikasi Klaim JP</span>
+                            </div>
+                            @php
+                                $pendingClaimsCount = \App\Models\PengajuanJp::where('status', 'Menunggu Verifikasi')->count();
+                            @endphp
+                            @if($pendingClaimsCount > 0)
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
+                                {{ $pendingClaimsCount }}
+                            </span>
+                            @else
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full {{ request()->routeIs('pengajuan*') ? 'bg-[#091E3A] text-white' : 'bg-white/10 text-slate-300' }}">Klaim</span>
+                            @endif
                         </a>
                     </nav>
                 </div>
@@ -442,7 +447,8 @@
                     <span>Tahun Anggaran 2026</span>
                 </div>
 
-                <!-- Quick Export Excel Button (Pure icon with text) -->
+                <!-- Quick Export Excel Button (Pure icon with text, Admin only) -->
+                @if(Auth::check() && Auth::user()->isAdmin())
                 <a 
                     href="{{ route('laporan.exportExcel') }}" 
                     class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
@@ -454,6 +460,7 @@
                     </svg>
                     <span>Export Excel</span>
                 </a>
+                @endif
 
                 <!-- User Profile / Agency Logo with pure transparent logo and no role badge for Pegawai -->
                 <div class="flex items-center gap-2.5 sm:gap-3 pl-3 border-l border-slate-200">

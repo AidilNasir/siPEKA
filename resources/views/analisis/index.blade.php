@@ -7,6 +7,7 @@
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{
     createModalOpen: {{ request('nip') ? 'true' : 'false' }},
     editModalOpen: false,
+    viewModalOpen: false,
     selectedPegawaiNip: '{{ request('nip', '') }}',
     pegawaiList: {{ json_encode($allPegawai) }},
     currentAnalisis: {
@@ -30,68 +31,80 @@
     openEdit(item) {
         this.currentAnalisis = Object.assign({}, item);
         this.editModalOpen = true;
+    },
+    openView(item) {
+        this.currentAnalisis = Object.assign({}, item);
+        this.viewModalOpen = true;
     }
 }" x-init="if (selectedPegawaiNip) { onPegawaiChange(selectedPegawaiNip); currentAnalisis.nip = selectedPegawaiNip; }">
 
-    <!-- KPI Summary Cards (All icons have NO background box) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Hasil Monev</span>
-                <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $totalEvaluated }}</p>
-                <span class="text-[11px] text-slate-500">Rekam Asesmen Valid</span>
+    <!-- KPI Summary Cards (Compact, Balanced & Clean) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <!-- Card 1: Total Monev -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Hasil Monev</span>
+                <div class="text-blue-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 14 14" />
+                    </svg>
+                </div>
             </div>
-            <!-- Pure Icon (NO Background) -->
-            <div class="text-blue-600">
-                <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 14 14" />
-                </svg>
-            </div>
-        </div>
-
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Memenuhi Hak 20 JP</span>
-                <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $totalMet }}</p>
-                <span class="text-[11px] text-emerald-600 font-semibold">{{ $totalEvaluated > 0 ? round(($totalMet / $totalEvaluated) * 100) : 0 }}% Tuntas Pelatihan</span>
-            </div>
-            <!-- Pure Icon (NO Background) -->
-            <div class="text-emerald-600">
-                <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalEvaluated }}</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">Rekam Asesmen Valid</p>
             </div>
         </div>
 
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Dalam Proses Diklat</span>
-                <p class="text-2xl font-extrabold text-indigo-600 mt-1">{{ $totalProcess }}</p>
-                <span class="text-[11px] text-indigo-600 font-semibold">Sedang Mengikuti Bimtek</span>
+        <!-- Card 2: Memenuhi Hak -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Memenuhi Hak 20 JP</span>
+                <div class="text-emerald-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </div>
             </div>
-            <!-- Pure Icon (NO Background) -->
-            <div class="text-indigo-600">
-                <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                </svg>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">{{ $totalMet }}</p>
+                <p class="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-0.5">{{ $totalEvaluated > 0 ? round(($totalMet / $totalEvaluated) * 100) : 0 }}% Tuntas Pelatihan</p>
             </div>
         </div>
 
-        <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Memenuhi / Kritis</span>
-                <p class="text-2xl font-extrabold text-rose-600 mt-1">{{ $totalUnmet }}</p>
-                <span class="text-[11px] text-rose-600 font-semibold">Prioritas Intervensi</span>
+        <!-- Card 3: Dalam Proses -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Dalam Proses Diklat</span>
+                <div class="text-indigo-600 shrink-0">
+                    <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="9" stroke-width="2.5" class="opacity-20" />
+                        <path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                </div>
             </div>
-            <!-- Pure Icon (NO Background) -->
-            <div class="text-rose-600">
-                <svg class="w-6 h-6 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 tracking-tight">{{ $totalProcess }}</p>
+                <p class="text-[11px] sm:text-xs text-indigo-600 font-semibold mt-0.5">Sedang Mengikuti Bimtek</p>
+            </div>
+        </div>
+
+        <!-- Card 4: Belum Memenuhi / Kritis -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Memenuhi / Kritis</span>
+                <div class="text-rose-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">{{ $totalUnmet }}</p>
+                <p class="text-[11px] sm:text-xs text-rose-600 font-semibold mt-0.5">Prioritas Intervensi</p>
             </div>
         </div>
     </div>
@@ -113,8 +126,12 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('laporan.index') }}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#091E3A] text-white shadow-sm hover:bg-[#0e2c54]">
-                Cetak Rapor
+            <a href="{{ route('pengajuan.index') }}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-[#091E3A] text-white shadow-sm hover:bg-[#0e2c54] flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span>Klaim Sertifikat JP</span>
             </a>
         </div>
     </div>
@@ -317,11 +334,25 @@
 
                         <!-- Actions (Pure icons) -->
                         <td class="py-4 pl-3 pr-4 sm:pr-6 text-right whitespace-nowrap">
-                            @if(auth()->check() && auth()->user()->isAdmin())
                             <div class="inline-flex items-center gap-1.5">
+                                <!-- View Detail Button (Pure SVG Icon) -->
                                 <button 
+                                    type="button"
+                                    @click="openView({{ json_encode($item) }})"
+                                    class="p-1.5 text-slate-400 hover:text-sky-600 transition-colors cursor-pointer"
+                                    title="Lihat Detail Rapor Kesenjangan"
+                                >
+                                    <svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+
+                                @if(auth()->check() && auth()->user()->isAdmin())
+                                <button 
+                                    type="button"
                                     @click="openEdit({{ json_encode($item) }})"
-                                    class="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors"
+                                    class="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer"
                                     title="Edit Analisis"
                                 >
                                     <svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -333,17 +364,15 @@
                                 <form method="POST" action="{{ route('analisis.destroy', $item->id) }}" onsubmit="return confirm('Hapus rekam analisis ini?')" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 transition-colors" title="Hapus">
+                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer" title="Hapus">
                                         <svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <polyline points="3 6 5 6 21 6" />
                                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                                         </svg>
                                     </button>
                                 </form>
+                                @endif
                             </div>
-                            @else
-                            <span class="text-[11px] font-semibold text-slate-400">Tervalidasi</span>
-                            @endif
                         </td>
                     </tr>
                     @empty
@@ -550,6 +579,131 @@
                     <button type="submit" class="px-5 py-2.5 rounded-xl text-white bg-[#091E3A] hover:bg-[#0e2c54] font-bold transition-all shadow-xs">Simpan Perubahan</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: View Detail Asesmen Kesenjangan (Read-Only, Clean Executive Design) -->
+    <div 
+        x-show="viewModalOpen" 
+        class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+        style="display: none;"
+    >
+        <div 
+            @click.away="viewModalOpen = false" 
+            class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto text-xs"
+        >
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-700">
+                        <span class="font-mono" x-text="currentAnalisis.id_monev || 'ID MONEV'"></span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Rapor Kesenjangan Kompetensi ASN</h3>
+                    <p class="text-xs text-slate-400">Rekam pemantauan gap standar kompetensi jabatan dan hak 20 JP aparatur</p>
+                </div>
+                <button 
+                    type="button" 
+                    @click="viewModalOpen = false" 
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Profile Summary Box -->
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Aparatur Sipil Negara</span>
+                    <p class="font-bold text-slate-900 text-sm" x-text="currentAnalisis.pegawai ? currentAnalisis.pegawai.nama : (pegawaiList.find(p => p.nip === currentAnalisis.nip)?.nama || currentAnalisis.nip)"></p>
+                    <p class="text-slate-500 font-mono text-[11px]" x-text="'NIP: ' + currentAnalisis.nip"></p>
+                </div>
+                <div class="sm:text-right space-y-0.5">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Jabatan &amp; Penugasan</span>
+                    <p class="font-bold text-slate-800 text-xs" x-text="currentAnalisis.pegawai ? currentAnalisis.pegawai.jabatan : (pegawaiList.find(p => p.nip === currentAnalisis.nip)?.jabatan || '-')"></p>
+                    <p class="text-slate-500 text-[11px]" x-text="currentAnalisis.pegawai ? currentAnalisis.pegawai.unit_kerja : (pegawaiList.find(p => p.nip === currentAnalisis.nip)?.unit_kerja || 'BPVP KENDARI')"></p>
+                </div>
+            </div>
+
+            <!-- Kompetensi & Gap Breakdown -->
+            <div class="mt-4 space-y-3">
+                <!-- SKJ -->
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Standar Kompetensi Jabatan (SKJ)</span>
+                    <p class="text-xs text-slate-700 leading-relaxed" x-text="currentAnalisis.standar_kompetensi || '-'"></p>
+                </div>
+
+                <!-- Kompetensi Eksisting -->
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Kompetensi Saat Ini (Eksisting)</span>
+                    <p class="text-xs text-slate-700 leading-relaxed font-medium" x-text="currentAnalisis.kompetensi_saat_ini || '-'"></p>
+                </div>
+
+                <!-- Gap Kesenjangan -->
+                <div class="p-3.5 rounded-2xl border border-rose-100 bg-rose-50/30">
+                    <span class="text-[10px] font-bold text-rose-500 uppercase tracking-wider block mb-1">Gap Kesenjangan Kompetensi</span>
+                    <p class="text-xs font-semibold text-rose-700 leading-relaxed" x-text="currentAnalisis.gap_kesenjangan || '-'"></p>
+                </div>
+            </div>
+
+            <!-- Rencana & Realisasi 20 JP Grid -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Rencana &amp; Metode Pelatihan</span>
+                    <p class="text-xs font-bold text-slate-800" x-text="currentAnalisis.rencana_pengembangan || '-'"></p>
+                    <p class="text-[11px] text-slate-400">Target Akselerasi Kompetensi</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Realisasi &amp; Status Hak</span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-base font-extrabold text-[#091E3A]" x-text="(currentAnalisis.jp_terealisasi || 0) + ' / ' + (currentAnalisis.target_jp || 20) + ' JP'"></span>
+                        <span class="font-bold text-xs" :class="{
+                            'text-emerald-600': (currentAnalisis.status || '').includes('Memenuhi'),
+                            'text-indigo-600': (currentAnalisis.status || '') === 'Dalam Proses',
+                            'text-rose-600': (currentAnalisis.status || '') === 'Belum Memenuhi' || (currentAnalisis.status || '') === 'Kesenjangan Kritis'
+                        }" x-text="currentAnalisis.status"></span>
+                    </div>
+                    <p class="text-[11px] text-slate-400" x-text="'Persentase Capaian: ' + Math.min(100, Math.round(((currentAnalisis.jp_terealisasi || 0) / (currentAnalisis.target_jp || 20)) * 100)) + '%'"></p>
+                </div>
+            </div>
+
+            <!-- Catatan Monev -->
+            <template x-if="currentAnalisis.catatan">
+                <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Catatan Monev Kepegawaian</span>
+                    <p class="text-xs text-slate-600 italic" x-text="currentAnalisis.catatan"></p>
+                </div>
+            </template>
+
+            <!-- Modal Footer -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">siPEKA BPVP Kendari</span>
+                <div class="flex items-center gap-2">
+                    <button 
+                        type="button" 
+                        @click="viewModalOpen = false" 
+                        class="px-4 py-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 font-bold transition-colors cursor-pointer"
+                    >
+                        Tutup
+                    </button>
+                    @if(auth()->check() && auth()->user()->isAdmin())
+                    <button 
+                        type="button" 
+                        @click="viewModalOpen = false; openEdit(currentAnalisis)" 
+                        class="px-4 py-2 rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 font-bold transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                        <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                        <span>Edit Data Ini</span>
+                    </button>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 

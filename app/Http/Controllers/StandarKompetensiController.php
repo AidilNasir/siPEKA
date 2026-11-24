@@ -16,12 +16,12 @@ class StandarKompetensiController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $isPegawai = $user && $user->isPegawai();
-        $myJabatan = null;
-
-        if ($isPegawai && $user->nip) {
-            $myJabatan = Pegawai::where('nip', $user->nip)->value('jabatan');
+        if ($user && $user->isPegawai()) {
+            abort(403, 'Akses modul Standar SKJ hanya untuk Administrator Kepegawaian.');
         }
+
+        $isPegawai = false;
+        $myJabatan = null;
 
         $search = $request->input('search');
 
@@ -60,7 +60,7 @@ class StandarKompetensiController extends Controller
     public function update(Request $request): RedirectResponse
     {
         if (! $request->user()?->isAdmin()) {
-            return back()->with('error', 'Hanya Administrator yang berwenang mengubah Standar Kompetensi Jabatan.');
+            abort(403, 'Hanya Administrator yang berwenang mengubah Standar Kompetensi Jabatan.');
         }
 
         $validated = $request->validate([

@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\AnalisisKesenjangan;
 use App\Models\Pegawai;
+use App\Models\PengajuanJp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -240,5 +243,199 @@ class DashboardTest extends TestCase
         $this->assertDatabaseMissing('pegawais', [
             'id' => $pegawai->id,
         ]);
+    }
+
+    /**
+     * Test Pegawai can access portal and submit a new JP claim with file.
+     */
+    public function test_pegawai_can_access_pengajuan_portal_and_submit_jp_claim(): void
+    {
+        Storage::fake('public');
+
+        $pegawai = Pegawai::first();
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_test@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+
+        // Access portal
+        $response = $this->get('/verifikasi-jp');
+        $response->assertStatus(200);
+        $response->assertSee('Portal Pengajuan &amp; Klaim Realisasi Jam Pelajaran', false);
+
+        // Submit JP claim
+        $file = UploadedFile::fake()->create('sertifikat-bimtek.pdf', 500, 'application/pdf');
+
+        $submitResponse = $this->post('/pengajuan-jp', [
+            'nama_pelatihan' => 'Pelatihan AI Terapan Vokasi',
+            'penyelenggara' => 'Pusdiklat Kemnaker',
+            'tanggal_pelatihan' => '2026-11-20',
+            'jumlah_jp' => 12,
+            'file_sertifikat' => $file,
+            'catatan_pegawai' => 'Surat tugas No. 123/ST/2026',
+        ]);
+
+        $submitResponse->assertSessionHas('status');
+        $this->assertDatabaseHas('pengajuan_jps', [
+            'nip' => $pegawaiUser->nip,
+            'nama_pelatihan' => 'Pelatihan AI Terapan Vokasi',
+            'jumlah_jp' => 12,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+    }
+
+    /**
+     * Test Admin can approve a JP claim and it increments realisasi JP.
+     */
+    public function test_admin_can_approve_pengajuan_jp_and_it_increments_realisasi(): void
+    {
+        $pegawai = Pegawai::first();
+        $analisis = AnalisisKesenjangan::where('nip', $pegawai->nip)->first();
+        $initialJp = (int) $analisis->jp_terealisasi;
+
+        $pengajuan = PengajuanJp::create([
+            'nip' => $pegawai->nip,
+            'analisis_kesenjangan_id' => $analisis->id,
+            'nama_pelatihan' => 'Workshop Digitalisasi ASN',
+            'penyelenggara' => 'BKN',
+            'tanggal_pelatihan' => '2026-11-15',
+            'jumlah_jp' => 8,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+
+        $admin = User::where('username', 'admin')->first();
+        $this->actingAs($admin);
+
+        $response = $this->post('/verifikasi-jp/'.$pengajuan->id.'/approve', [
+            'catatan_verifikator' => 'Sertifikat telah diperiksa dan sah',
+        ]);
+
+        $response->assertSessionHas('status');
+
+        $this->assertDatabaseHas('pengajuan_jps', [
+            'id' => $pengajuan->id,
+            'status' => 'Disetujui',
+            'catatan_verifikator' => 'Sertifikat telah diperiksa dan sah',
+        ]);
+
+        $analisis->refresh();
+        $this->assertEquals($initialJp + 8, (int) $analisis->jp_terealisasi);
+    }
+
+    /**
+     * Test Admin can reject a JP claim with reason.
+     */
+    public function test_admin_can_reject_pengajuan_jp_with_reason(): void
+    {
+        $pegawai = Pegawai::first();
+
+        $pengajuan = PengajuanJp::create([
+            'nip' => $pegawai->nip,
+            'nama_pelatihan' => 'Webinar Tanpa Sertifikat Resmi',
+            'jumlah_jp' => 4,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+
+        $admin = User::where('username', 'admin')->first();
+        $this->actingAs($admin);
+
+        $response = $this->post('/verifikasi-jp/'.$pengajuan->id.'/reject', [
+            'catatan_verifikator' => 'Berkas sertifikat tidak terbaca dan tidak tertera jumlah jam pelatihan.',
+        ]);
+
+        $response->assertSessionHas('status');
+
+        $this->assertDatabaseHas('pengajuan_jps', [
+            'id' => $pengajuan->id,
+            'status' => 'Ditolak',
+            'catatan_verifikator' => 'Berkas sertifikat tidak terbaca dan tidak tertera jumlah jam pelatihan.',
+        ]);
+    }
+
+    /**
+     * Test Pegawai cannot approve or reject JP claims.
+     */
+    public function test_pegawai_cannot_approve_or_reject_pengajuan_jp(): void
+    {
+        $pegawai = Pegawai::first();
+
+        $pengajuan = PengajuanJp::create([
+            'nip' => $pegawai->nip,
+            'nama_pelatihan' => 'Diklat Kepemimpinan',
+            'jumlah_jp' => 20,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+
+        $pegawai = Pegawai::first();
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_test@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+
+        $approveResponse = $this->post('/verifikasi-jp/'.$pengajuan->id.'/approve');
+        $approveResponse->assertStatus(403);
+
+        $rejectResponse = $this->post('/verifikasi-jp/'.$pengajuan->id.'/reject', [
+            'catatan_verifikator' => 'Alasan tolak',
+        ]);
+        $rejectResponse->assertStatus(403);
+    }
+
+    /**
+     * Test Pegawai cannot access Standar SKJ or Laporan Monev (restricted to Admin).
+     */
+    public function test_pegawai_cannot_access_standar_skj_and_laporan_monev(): void
+    {
+        $pegawai = Pegawai::first();
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_test@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+
+        // Cannot access Standar SKJ
+        $skjResponse = $this->get('/standar-kompetensi');
+        $skjResponse->assertStatus(403);
+
+        // Cannot update Standar SKJ
+        $skjUpdate = $this->post('/standar-kompetensi/update', [
+            'jabatan' => 'INSTRUKTUR AHLI MADYA',
+            'standar_kompetensi_jabatan' => 'Perubahan SKJ',
+        ]);
+        $skjUpdate->assertStatus(403);
+
+        // Cannot access Laporan Monev
+        $laporanResponse = $this->get('/laporan');
+        $laporanResponse->assertStatus(403);
+
+        // Cannot export Laporan Excel or CSV
+        $this->get('/laporan/export-excel')->assertStatus(403);
+        $this->get('/laporan/export-csv')->assertStatus(403);
+
+        // Sidebar for Pegawai does not contain Standar SKJ or Laporan Monev links
+        $dashboardResponse = $this->get('/dashboard');
+        $dashboardResponse->assertStatus(200);
+        $dashboardResponse->assertDontSee(route('kompetensi.index'));
+        $dashboardResponse->assertDontSee(route('laporan.index'));
     }
 }
