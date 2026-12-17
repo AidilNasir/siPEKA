@@ -68,17 +68,70 @@ class Pegawai extends Model
     }
 
     /**
+     * Parse raw SKJ string into clean individual items without breaking commas inside sentences.
+     *
+     * @return list<string>
+     */
+    public static function parseSkjItems(?string $raw): array
+    {
+        $text = trim((string) $raw);
+        if ($text === '' || $text === '-') {
+            return [];
+        }
+
+        if (preg_match('/\r\n|\r|\n/', $text) === 1) {
+            return array_values(array_filter(
+                array_map(
+                    static fn (string $line): string => trim((string) preg_replace('/^\s*\d+\.\s*/', '', $line)),
+                    preg_split('/\r\n|\r|\n/', $text) ?: []
+                ),
+                static fn (string $item): bool => $item !== ''
+            ));
+        }
+
+        if (preg_match('/^\s*1\.\s+/', $text) === 1) {
+            $cleaned = trim((string) preg_replace('/^\s*1\.\s+/', '', $text));
+
+            return $cleaned !== '' ? [$cleaned] : [];
+        }
+
+        return array_values(array_filter(
+            array_map('trim', explode(',', $text)),
+            static fn (string $item): bool => $item !== ''
+        ));
+    }
+
+    /**
+     * Format an array of SKJ items into a canonical storage string.
+     *
+     * @param  list<string>  $items
+     */
+    public static function formatSkjStorage(array $items): string
+    {
+        $cleaned = array_values(array_filter(
+            array_map(static fn ($item): string => trim((string) $item), $items),
+            static fn (string $item): bool => $item !== ''
+        ));
+
+        if ($cleaned === []) {
+            return '';
+        }
+
+        if (count($cleaned) === 1 && str_contains($cleaned[0], ',')) {
+            return '1. '.$cleaned[0];
+        }
+
+        return implode("\n", $cleaned);
+    }
+
+    /**
      * Get the list of required SKJ competency items for this ASN.
      *
      * @return list<string>
      */
     public function skjList(): array
     {
-        if (empty($this->standar_kompetensi_jabatan)) {
-            return [];
-        }
-
-        return array_values(array_filter(array_map('trim', explode(',', $this->standar_kompetensi_jabatan))));
+        return self::parseSkjItems($this->standar_kompetensi_jabatan);
     }
 
     /**

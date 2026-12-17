@@ -48,9 +48,7 @@ class DashboardController extends Controller
                 $myJpProgress = $myTargetJp > 0 ? min(100, round(($myRealisasiJp / $myTargetJp) * 100, 1)) : 0;
 
                 // Ekstrak butir-butir standar kompetensi jabatan & verifikasi admin
-                if (! empty($myPegawai->standar_kompetensi_jabatan)) {
-                    $mySkjList = array_values(array_filter(array_map('trim', explode(',', $myPegawai->standar_kompetensi_jabatan))));
-                }
+                $mySkjList = $myPegawai->skjList();
                 $mySkjVerified = array_values(array_intersect(
                     $mySkjList,
                     is_array($myPegawai->skj_verifikasi) ? $myPegawai->skj_verifikasi : []
@@ -137,9 +135,7 @@ class DashboardController extends Controller
                 $approvedClaimsJp = (int) $p->pengajuanJp->where('status', 'Disetujui')->sum('jumlah_jp');
                 $realisasiJp = $latest ? (int) $latest->jp_terealisasi : $approvedClaimsJp;
                 $progress = $targetJp > 0 ? min(100, round(($realisasiJp / $targetJp) * 100, 1)) : 0;
-                $skjList = ! empty($p->standar_kompetensi_jabatan)
-                    ? array_values(array_filter(array_map('trim', explode(',', $p->standar_kompetensi_jabatan))))
-                    : [];
+                $skjList = $p->skjList();
                 $skjVerifikasi = array_values(array_intersect(
                     $skjList,
                     is_array($p->skj_verifikasi) ? $p->skj_verifikasi : []

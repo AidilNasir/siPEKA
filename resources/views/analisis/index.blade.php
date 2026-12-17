@@ -25,13 +25,23 @@
     skjItems: [''],
     parseSkjToItems(raw) {
         if (!raw) return [''];
-        const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
-        if (lines.length > 1) return lines;
+        if (/\r?\n/.test(raw)) {
+            const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
+            return lines.length > 0 ? lines : [''];
+        }
+        if (/^\s*1\.\s+/.test(raw)) {
+            const cleaned = raw.replace(/^\s*1\.\s+/, '').trim();
+            return cleaned ? [cleaned] : [''];
+        }
         const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
         return parts.length > 0 ? parts : [''];
     },
     get joinedSkjItems() {
-        return this.skjItems.map(s => s.trim()).filter(Boolean).join(', ');
+        const items = this.skjItems.map(s => s.trim()).filter(Boolean);
+        if (items.length === 1 && items[0].includes(',')) {
+            return '1. ' + items[0];
+        }
+        return items.join('\n');
     },
     addSkjItem() {
         this.skjItems.push('');
@@ -477,7 +487,7 @@
 
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ yang disyaratkan)</label>
-                    <input type="hidden" name="standar_kompetensi" :value="joinedSkjItems">
+                    <textarea class="hidden" name="standar_kompetensi" x-text="joinedSkjItems"></textarea>
                     <div class="space-y-2 p-3 rounded-xl bg-slate-50/80 border border-slate-200/80">
                         <template x-for="(skj, idx) in skjItems" :key="idx">
                             <div class="flex items-center gap-2">
@@ -577,7 +587,7 @@
 
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan</label>
-                    <input type="hidden" name="standar_kompetensi" :value="joinedSkjItems">
+                    <textarea class="hidden" name="standar_kompetensi" x-text="joinedSkjItems"></textarea>
                     <div class="space-y-2 p-3 rounded-xl bg-slate-50/80 border border-slate-200/80">
                         <template x-for="(skj, idx) in skjItems" :key="idx">
                             <div class="flex items-center gap-2">

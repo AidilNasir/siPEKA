@@ -123,6 +123,9 @@ class DashboardTest extends TestCase
         $excelResponse = $this->get('/laporan/export-excel');
         $excelResponse->assertStatus(200);
         $this->assertStringContainsString('application/vnd.ms-excel', (string) $excelResponse->headers->get('Content-Type'));
+        $excelContent = $excelResponse->streamedContent();
+        $this->assertStringContainsString('ss:AutoFitHeight="1"', $excelContent);
+        $this->assertStringNotContainsString('<Row ss:Height="22">', $excelContent);
 
         // Test CSV Pegawai export
         $pegawaiCsvResponse = $this->get('/laporan/export-pegawai-csv');
@@ -496,12 +499,13 @@ class DashboardTest extends TestCase
         $updateResponse->assertStatus(302);
 
         $pegawai->refresh();
-        $this->assertEquals($skjInput, $pegawai->standar_kompetensi_jabatan);
+        $expectedItems = ['Kompetensi 1', 'Kompetensi 2', 'Kompetensi 3'];
+        $this->assertSame($expectedItems, $pegawai->skjList());
 
         // Global check when sync_jabatan is enabled: all peers with same jabatan share it
         $sameJabatanPeers = Pegawai::where('jabatan', $pegawai->jabatan)->get();
         foreach ($sameJabatanPeers as $peer) {
-            $this->assertEquals($skjInput, $peer->standar_kompetensi_jabatan);
+            $this->assertSame($expectedItems, $peer->skjList());
         }
 
         // Admin CANNOT verify before Pegawai uploads proof files
@@ -922,5 +926,37 @@ class DashboardTest extends TestCase
         foreach (['/standar-kompetensi', '/laporan', '/laporan/export-excel', '/laporan/export-csv', '/laporan/export-pegawai-csv', '/pengaturan'] as $restrictedUri) {
             $this->get($restrictedUri)->assertStatus(403);
         }
+    }
+
+    public function test_skj_items_with_commas_are_not_split(): void
+    {
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin']);
+        $pegawai = Pegawai::first();
+        $this->actingAs($admin);
+
+        $itemsWithCommas = [
+            'Merancang dan memutakhirkan bahan ajar, silabus, atau modul pelatihan berbasis kompetensi sesuai kebutuhan program dan industri.',
+            'Menyampaikan materi teori serta membimbing praktik kejuruan secara terstruktur sesuai jadwal dan standar Keselamatan dan Kesehatan Kerja (K3).',
+            'Melakukan asesmen proses dan hasil belajar untuk memastikan peserta mencapai kompetensi yang dipersyaratkan pada setiap unit.',
+            'Melakukan pengecekan rutin, perawatan dasar, dan pelaporan kondisi sarana praktik agar tetap aman dan siap digunakan.',
+        ];
+
+        $this->post('/standar-kompetensi/pegawai/'.$pegawai->id, [
+            'skj_items' => $itemsWithCommas,
+        ])->assertStatus(302);
+
+        $pegawai->refresh();
+        $this->assertCount(4, $pegawai->skjList());
+        $this->assertSame($itemsWithCommas, $pegawai->skjList());
+
+        // Single item containing commas must also remain 1 item
+        $singleItemWithComma = ['Merancang bahan ajar, silabus, dan modul pelatihan.'];
+        $this->post('/standar-kompetensi/pegawai/'.$pegawai->id, [
+            'skj_items' => $singleItemWithComma,
+        ])->assertStatus(302);
+
+        $pegawai->refresh();
+        $this->assertCount(1, $pegawai->skjList());
+        $this->assertSame($singleItemWithComma, $pegawai->skjList());
     }
 }

@@ -642,7 +642,11 @@
                 }
             },
             get joinedSkjString() {
-                return this.skjEditItems.map(s => s.trim()).filter(Boolean).join(', ');
+                const items = this.skjEditItems.map(s => s.trim()).filter(Boolean);
+                if (items.length === 1 && items[0].includes(',')) {
+                    return '1. ' + items[0];
+                }
+                return items.join('\n');
             },
             isSkjVerified(item) {
                 return Array.isArray(this.selectedPegawai?.skj_verifikasi) && this.selectedPegawai.skj_verifikasi.includes(item);
@@ -732,13 +736,23 @@
             modalSkjItems: [''],
             parseSkjToItems(raw) {
                 if (!raw) return [''];
-                const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
-                if (lines.length > 1) return lines;
+                if (/\r?\n/.test(raw)) {
+                    const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
+                    return lines.length > 0 ? lines : [''];
+                }
+                if (/^\s*1\.\s+/.test(raw)) {
+                    const cleaned = raw.replace(/^\s*1\.\s+/, '').trim();
+                    return cleaned ? [cleaned] : [''];
+                }
                 const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
                 return parts.length > 0 ? parts : [''];
             },
             get joinedModalSkj() {
-                return this.modalSkjItems.map(s => s.trim()).filter(Boolean).join(', ');
+                const items = this.modalSkjItems.map(s => s.trim()).filter(Boolean);
+                if (items.length === 1 && items[0].includes(',')) {
+                    return '1. ' + items[0];
+                }
+                return items.join('\n');
             },
             addModalSkjItem() {
                 this.modalSkjItems.push('');
@@ -1051,7 +1065,6 @@
             <!-- Inline Edit Form (Input Sendiri oleh Admin) -->
             <form x-show="editingSkj" method="POST" :action="`{{ url('standar-kompetensi/pegawai') }}/${selectedPegawai?.id}`" class="space-y-3 pt-1" style="display: none;">
                 @csrf
-                <input type="hidden" name="standar_kompetensi_jabatan" :value="joinedSkjString">
 
                 <div class="space-y-2">
                     <template x-for="(item, idx) in skjEditItems" :key="idx">
@@ -1059,6 +1072,7 @@
                             <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-[11px] shrink-0" x-text="idx + 1"></span>
                             <input 
                                 type="text" 
+                                name="skj_items[]"
                                 x-model="skjEditItems[idx]" 
                                 required 
                                 placeholder="Input kewajiban standar kompetensi ASN..."
@@ -1334,7 +1348,7 @@
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ)</label>
-                            <input type="hidden" name="standar_kompetensi" :value="joinedModalSkj">
+                            <textarea class="hidden" name="standar_kompetensi" x-text="joinedModalSkj"></textarea>
                             <div class="space-y-2 p-2.5 rounded-xl bg-white border border-slate-200/80">
                                 <template x-for="(skj, idx) in modalSkjItems" :key="idx">
                                     <div class="flex items-center gap-2">
@@ -1493,7 +1507,7 @@
                     <div x-show="activeStageTab === 1" class="space-y-3">
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ)</label>
-                            <input type="hidden" name="standar_kompetensi" :value="joinedModalSkj">
+                            <textarea class="hidden" name="standar_kompetensi" x-text="joinedModalSkj"></textarea>
                             <div class="space-y-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
                                 <template x-for="(skj, idx) in modalSkjItems" :key="idx">
                                     <div class="flex items-center gap-2">

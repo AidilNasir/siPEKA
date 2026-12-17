@@ -99,11 +99,26 @@ class StandarKompetensiController extends Controller
         }
 
         $validated = $request->validate([
-            'standar_kompetensi_jabatan' => 'required|string',
+            'standar_kompetensi_jabatan' => 'nullable|string|required_without:skj_items',
+            'skj_items' => 'nullable|array|min:1|required_without:standar_kompetensi_jabatan',
+            'skj_items.*' => 'nullable|string',
             'sync_jabatan' => 'nullable|boolean',
         ]);
 
-        $newItems = array_values(array_filter(array_map('trim', explode(',', $validated['standar_kompetensi_jabatan']))));
+        if (! empty($validated['skj_items'])) {
+            $newItems = array_values(array_filter(
+                array_map(static fn ($item): string => trim((string) $item), $validated['skj_items']),
+                static fn (string $item): bool => $item !== ''
+            ));
+        } else {
+            $newItems = Pegawai::parseSkjItems($validated['standar_kompetensi_jabatan'] ?? '');
+        }
+
+        if ($newItems === []) {
+            return redirect()->back()->withErrors(['standar_kompetensi_jabatan' => 'Minimal 1 butir standar kompetensi wajib diisi.']);
+        }
+
+        $storedSkj = Pegawai::formatSkjStorage($newItems);
 
         if ($request->boolean('sync_jabatan')) {
             $sameJabatanPegawais = Pegawai::where('jabatan', $pegawai->jabatan)->get();
@@ -112,14 +127,14 @@ class StandarKompetensiController extends Controller
                 $filteredVerified = array_values(array_intersect($existingVerified, $newItems));
 
                 $itemPegawai->update([
-                    'standar_kompetensi_jabatan' => $validated['standar_kompetensi_jabatan'],
+                    'standar_kompetensi_jabatan' => $storedSkj,
                     'skj_verifikasi' => $filteredVerified,
                 ]);
             }
 
             $nips = $sameJabatanPegawais->pluck('nip');
             AnalisisKesenjangan::whereIn('nip', $nips)->update([
-                'standar_kompetensi' => $validated['standar_kompetensi_jabatan'],
+                'standar_kompetensi' => $storedSkj,
             ]);
 
             return redirect()->back(fallback: route('dashboard'))->with('success', 'Kewajiban kompetensi (SKJ) untuk jenjang jabatan "'.$pegawai->jabatan.'" berhasil diperbarui.');
@@ -129,12 +144,12 @@ class StandarKompetensiController extends Controller
         $filteredVerified = array_values(array_intersect($existingVerified, $newItems));
 
         $pegawai->update([
-            'standar_kompetensi_jabatan' => $validated['standar_kompetensi_jabatan'],
+            'standar_kompetensi_jabatan' => $storedSkj,
             'skj_verifikasi' => $filteredVerified,
         ]);
 
         AnalisisKesenjangan::where('nip', $pegawai->nip)->update([
-            'standar_kompetensi' => $validated['standar_kompetensi_jabatan'],
+            'standar_kompetensi' => $storedSkj,
         ]);
 
         return redirect()->back(fallback: route('dashboard'))->with('success', 'Kewajiban kompetensi (SKJ) untuk '.$pegawai->nama.' berhasil diperbarui.');
@@ -149,9 +164,7 @@ class StandarKompetensiController extends Controller
             abort(403, 'Hanya Administrator yang berwenang memverifikasi standar kompetensi ASN.');
         }
 
-        $allItems = ! empty($pegawai->standar_kompetensi_jabatan)
-            ? array_values(array_filter(array_map('trim', explode(',', $pegawai->standar_kompetensi_jabatan))))
-            : [];
+        $allItems = $pegawai->skjList();
 
         $verified = is_array($pegawai->skj_verifikasi) ? $pegawai->skj_verifikasi : [];
         $action = $request->input('action'); // 'approve' | 'reject' | null (toggle)
@@ -295,9 +308,7 @@ class StandarKompetensiController extends Controller
 
         $pegawai = Pegawai::where('nip', $nip)->firstOrFail();
 
-        $skjList = ! empty($pegawai->standar_kompetensi_jabatan)
-            ? array_values(array_filter(array_map('trim', explode(',', $pegawai->standar_kompetensi_jabatan))))
-            : [];
+        $skjList = $pegawai->skjList();
         $verified = is_array($pegawai->skj_verifikasi) ? $pegawai->skj_verifikasi : [];
         $itemIndex = array_search($validated['standar_kompetensi'], $skjList, true);
 
