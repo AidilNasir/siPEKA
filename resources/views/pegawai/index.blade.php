@@ -19,9 +19,7 @@
     }
 }">
 
-    <!-- Top KPI cards (Compact, Balanced & Clean) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
-        <!-- Card 1: Total Pegawai -->
         <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Pegawai ASN</span>
@@ -39,8 +37,6 @@
                 <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">Unit Kerja BPVP Kendari</p>
             </div>
         </div>
-
-        <!-- Card 2: Sudah Dimonev -->
         <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Sudah Dimonev</span>
@@ -56,8 +52,6 @@
                 <p class="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-0.5">{{ round(($assessedCount / max(1, $totalCount)) * 100, 1) }}% Memiliki Rekam Gap</p>
             </div>
         </div>
-
-        <!-- Card 3: Menunggu Pemantauan -->
         <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Menunggu Pemantauan</span>
@@ -77,7 +71,6 @@
     </div>
 
     @if(auth()->check() && auth()->user()->isPegawai())
-    <!-- Quick ASN Personal Portal Banner for Pegawai -->
     <div class="p-3.5 sm:p-4 rounded-2xl bg-sky-50 border border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sky-950 shadow-2xs">
         <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#091E3A] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -98,12 +91,9 @@
         </div>
     </div>
     @endif
-
-    <!-- Filter & Search Toolbar (Compact Font, Fits in 1 Row without overlap) -->
     <div class="rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-3 sm:p-4">
         <form method="GET" action="{{ route('pegawai.index') }}" class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div class="flex-1 flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
-                <!-- Search input -->
                 <div class="relative flex-1 min-w-[170px] max-w-[240px]">
                     <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-3.5 h-3.5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -119,8 +109,6 @@
                         class="w-full pl-8 pr-2.5 py-2 text-[11.5px] font-medium bg-slate-50/70 hover:bg-slate-100/50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-800 placeholder-slate-400"
                     >
                 </div>
-
-                <!-- Jabatan Filter (Truncated & max-width so long text doesn't push layout) -->
                 <div class="relative w-auto min-w-[160px] max-w-[210px] shrink-0">
                     <select 
                         name="jabatan" 
@@ -135,8 +123,6 @@
                         @endforeach
                     </select>
                 </div>
-
-                <!-- Status Filter -->
                 <div class="relative w-auto min-w-[130px] max-w-[155px] shrink-0">
                     <select 
                         name="status_analisis" 
@@ -246,6 +232,20 @@
                         </td>
                         <td class="py-4 pl-3 pr-4 sm:pr-6 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
+                                <!-- Peningkatan Kompetensi ASN Button (Admin) -->
+                                @if(auth()->check() && auth()->user()->isAdmin())
+                                <a 
+                                    href="{{ route('dashboard', ['nip' => $pegawai->nip]) }}" 
+                                    class="p-1.5 text-emerald-600 hover:text-emerald-800 transition-colors" 
+                                    title="Peningkatan Kompetensi & Verifikasi SKJ ASN"
+                                >
+                                    <svg class="w-4 h-4 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                                    </svg>
+                                </a>
+                                @endif
+
                                 <!-- Input Monev Button (Pure icon) -->
                                 <a 
                                     href="{{ route('analisis.index') }}?nip={{ $pegawai->nip }}" 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnalisisKesenjangan;
+use App\Models\Pegawai;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -94,6 +95,11 @@ class RencanaPengembanganController extends Controller
 
         $analisis = $id instanceof AnalisisKesenjangan ? $id : AnalisisKesenjangan::findOrFail($id);
 
+        $pegawai = $analisis->pegawai;
+        if ($pegawai && ! $pegawai->hasCompletedTahapSatu()) {
+            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum mencatat realisasi JP.');
+        }
+
         $validated = $request->validate([
             'jp_terealisasi' => 'required|integer|min:0',
         ]);
@@ -102,8 +108,6 @@ class RencanaPengembanganController extends Controller
 
         if ($analisis->jp_terealisasi >= $analisis->target_jp) {
             $analisis->status = $analisis->target_jp >= 100 ? 'Memenuhi Hak 100 JP' : 'Memenuhi Hak 20 JP';
-        } elseif ($analisis->jp_terealisasi > 0) {
-            $analisis->status = 'Dalam Proses';
         } else {
             $analisis->status = 'Belum Memenuhi';
         }

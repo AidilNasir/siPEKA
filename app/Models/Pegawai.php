@@ -19,6 +19,14 @@ class Pegawai extends Model
         'jabatan',
         'unit_kerja',
         'standar_kompetensi_jabatan',
+        'skj_verifikasi',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'skj_verifikasi' => 'array',
     ];
 
     /**
@@ -42,10 +50,36 @@ class Pegawai extends Model
     }
 
     /**
+     * Get all SKJ proof uploads for this ASN.
+     *
+     * @return HasMany<SkjBukti, $this>
+     */
+    public function skjBuktis(): HasMany
+    {
+        return $this->hasMany(SkjBukti::class, 'nip', 'nip');
+    }
+
+    /**
      * Get the latest gap analysis record.
      */
     public function latestAnalisis(): ?AnalisisKesenjangan
     {
         return $this->analisisKesenjangan()->latest()->first();
+    }
+
+    /**
+     * Count how many SKJ standards have been verified by Admin.
+     */
+    public function verifiedSkjCount(): int
+    {
+        return is_array($this->skj_verifikasi) ? count($this->skj_verifikasi) : 0;
+    }
+
+    /**
+     * Check whether Tahap 1 (5 SKJ standards verified by Admin) is completed.
+     */
+    public function hasCompletedTahapSatu(): bool
+    {
+        return $this->verifiedSkjCount() >= 5;
     }
 }

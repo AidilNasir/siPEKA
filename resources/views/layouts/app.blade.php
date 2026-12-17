@@ -355,26 +355,6 @@
                         </a>
                     </nav>
                 </div>
-
-                <!-- Group 3: Laporan & Audit -->
-                <div>
-                    <p class="px-4 text-[11px] font-extrabold uppercase tracking-widest text-sky-200/60 mb-3">Laporan & Audit</p>
-                    <nav class="space-y-1.5">
-                        <a 
-                            href="{{ route('laporan.index') }}" 
-                            @click="if (window.innerWidth < 1024) sidebarOpen = false"
-                            class="flex items-center gap-3.5 px-4 py-3 text-xs sm:text-sm font-bold rounded-2xl transition-all group {{ request()->routeIs('laporan*') || request()->routeIs('reports*') ? 'bg-white text-[#091E3A] shadow-lg shadow-black/10' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
-                        >
-                            <svg class="w-5 h-5 stroke-[2] shrink-0 {{ request()->routeIs('laporan*') || request()->routeIs('reports*') ? 'text-[#091E3A]' : 'text-slate-300 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                            </svg>
-                            <span>Laporan Monev</span>
-                        </a>
-                    </nav>
-                </div>
                 @endif
             </div>
 
@@ -447,7 +427,8 @@
                     <span>Tahun Anggaran 2026</span>
                 </div>
 
-                <!-- Quick Export Excel Button (Pure icon with text) -->
+                <!-- Quick Export Excel Button (Pure icon with text, Admin only) -->
+                @if(Auth::check() && Auth::user()->isAdmin())
                 <a 
                     href="{{ route('laporan.exportExcel') }}" 
                     class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
@@ -459,6 +440,7 @@
                     </svg>
                     <span>Export Excel</span>
                 </a>
+                @endif
 
                 <!-- User Profile / Agency Logo with pure transparent logo and no role badge for Pegawai -->
                 <div class="flex items-center gap-2.5 sm:gap-3 pl-3 border-l border-slate-200">

@@ -113,7 +113,35 @@ class DatabaseSeeder extends Seeder
             ['nip' => '19851109 202521 2 011', 'nama' => 'HASNIDAR MAMMA, S.SOS.,M.A.P', 'jabatan' => 'PENATA LAYANAN OPERASIONAL', 'unit_kerja' => 'BPVP KENDARI', 'standar_kompetensi_jabatan' => 'Pengelolaan administrasi peserta pelatihan, Layanan helpdesk dan registrasi pelatihan vokasi, Penyiapan dokumen sertifikasi BNSP'],
         ];
 
+        $globalSkjByJabatan = [
+            'KEPALA BPVP KENDARI' => 'Kepemimpinan strategis organisasi vokasi, Kebijakan kemitraan industri & DUDI, Akuntabilitas kinerja instansi pemerintah (SAKIP), Manajemen mutu lembaga pelatihan, Pengambilan keputusan strategis berbasis data',
+            'KEPALA SUB BAGIAN UMUM' => 'Manajemen ketatausahaan & kerumahtanggaan, Pengawasan pengelolaan BMN dan logistik, Disiplin aparatur dan protokol kedinasan, Koordinasi administrasi kepegawaian, Pengelolaan anggaran operasional perkantoran',
+            'INSTRUKTUR AHLI MADYA' => 'Penyusunan rencana pelatihan vokasi lanjutan, Pengelolaan program pelatihan kerja terakreditasi, Evaluasi dampak dan mutu pelatihan, Pengembangan kurikulum dan silabus vokasi, Pembinaan dan supervisi instruktur jenjang di bawahnya',
+            'INSTRUKTUR AHLI MUDA' => 'Penyusunan modul pelatihan vokasi, Pelaksanaan instruksi teknis kejuruan, Evaluasi hasil belajar peserta, Pemeliharaan peralatan bengkel/workshop, Pengelolaan uji kompetensi berbasis SKKNI',
+            'INSTRUKTUR AHLI PERTAMA' => 'Pelaksanaan kegiatan pelatihan vokasi dasar, Penilaian kompetensi peserta didik, Fasilitasi uji kompetensi teknis, Pengoperasian sarana dan prasarana pelatihan, Penyusunan bahan ajar dan jobsheet pelatihan',
+            'ARSIPARIS AHLI MUDA' => 'Penyusunan pedoman pengelolaan arsip dinamis, Pengawasan kearsipan internal BPVP, Pengelolaan arsip inaktif dan vital, Penyusutan dan pemusnahan arsip sesuai JRA, Pengelolaan sistem kearsipan elektronik terpadu',
+            'ARSIPARIS AHLI PERTAMA' => 'Pencatatan dan pemberkasan naskah dinas, Pengelolaan aplikasi kearsipan digital SRIKANDI, Pemeliharaan fisik arsip kelembagaan, Klasifikasi dan indeksing surat masuk/keluar, Layanan peminjaman dan temu balik arsip',
+            'ANALIS PENGELOLAAN KEUANGAN APBN AHLI PERTAMA' => 'Analisis kebutuhan belanja negara, Verifikasi tagihan dan penerbitan SPP/SPM, Pengoperasian aplikasi SAKTI, Penyusunan LPJ perbendaharaan, Pengendalian realisasi anggaran DIPA',
+            'ANALIS SDM DAN APARATUR AHLI PERTAMA' => 'Analisis jabatan dan beban kerja (Anjab/ABK), Pengelolaan data SIASN BKN, Evaluasi kinerja pegawai bulanan/tahunan (E-Kinerja), Fasilitasi mutasi dan promosi, Pemetaan kesenjangan kompetensi dan IDP ASN',
+            'PRANATA KEUANGAN APBN PENYELIA' => 'Pengendalian kas DIPA, Rekonsiliasi internal dan eksternal perbendaharaan, Monitoring penyerapan anggaran BLK/BPVP, Verifikasi pertanggungjawaban belanja negara, Penyusunan laporan keuangan tingkat satker',
+            'PRANATA KEUANGAN APBN TERAMPIL' => 'Penatausahaan bukti transaksi kas, Verifikasi kuitansi dan SPM, Pembukuan buku kas umum (BKU) bendahara, Pengelolaan administrasi perpajakan belanja, Pengarsipan dokumen pertanggungjawaban keuangan',
+            'PENGEMBANG TEKNOLOGI PEMBELAJARAN AHLI MUDA' => 'Pengembangan konten multimedia e-learning vokasi, Desain instruksional pembelajaran hibrida, Evaluasi efektivitas media digital, Pengelolaan Learning Management System (LMS), Inovasi teknologi pembelajaran berbasis industri',
+            'PENATA KELOLA SISTEM DAN TEKNOLOGI INFORMASI' => 'Pengelolaan operasional SPBE, Administrasi server lokal, Penanganan insiden siber dasar, Dukungan teknis portal pelatihan SIAPkerja, Pemeliharaan basis data dan jaringan internal',
+            'TEKNISI SARANA DAN PRASARANA' => 'Pemeliharaan instalasi listrik dan mekanikal workshop balai, Perawatan rutin gedung dan utilitas pelatihan, Penanganan kerusakan sarana fisik, Kalibrasi dan pengecekan kelayakan alat praktik, Pengelolaan K3 lingkungan fasilitas pelatihan',
+            'KONSELOR SDM' => 'Konseling pengembangan karier pegawai, Asesmen potensi psikologis, Pemetaan kesejahteraan dan motivasi kerja aparatur, Pendampingan penyelesaian masalah kinerja, Fasilitasi pembinaan mental dan etos kerja',
+            'PENGANTAR KERJA AHLI PERTAMA' => 'Analisis pasar kerja lokal dan regional Sulawesi Tenggara, Penyelenggaraan Job Fair dan bursa kerja khusus, Penyuluhan dan bimbingan karier lulusan vokasi, Penempatan tenaga kerja dan kemitraan DUDI, Pengelolaan informasi pasar kerja SIAPkerja',
+            'AHLI PERTAMA PRANATA KOMPUTER' => 'Tata kelola arsitektur SPBE, Pengembangan sistem informasi kelembagaan, Keamanan informasi dan jaringan, Manajemen basis data, Integrasi layanan digital pelatihan vokasi',
+            'TERAMPIL PRANATA KOMPUTER' => 'Pemeliharaan perangkat keras & jaringan, Instalasi sistem operasi dan utilitas, Pengelolaan backup data dan troubleshooting IT, Dukungan teknis perangkat komputer laboratorium, Pemantauan konektivitas infrastruktur jaringan',
+            'PENATA LAKSANA BARANG TERAMPIL' => 'Inventarisasi BMN aplikasi SIMAN, Pengelolaan barang persediaan, Pengamanan dan pemeliharaan aset fisik balai, Pencatatan mutasi dan penghapusan BMN, Penyusunan laporan barang milik negara berkala',
+            'PENATA LAYANAN OPERASIONAL' => 'Pengelolaan administrasi peserta pelatihan, Layanan helpdesk dan registrasi pelatihan vokasi, Penyiapan dokumen sertifikasi BNSP, Koordinasi jadwal dan ruang kelas pelatihan, Pelaporan data penyelenggaraan pelatihan',
+            'PENGADMINISTRASI PERKANTORAN' => 'Penerimaan dan pendistribusian surat masuk/keluar, Penggandaan dan pengarsipan berkas dinas, Layanan administrasi umum, Penyiapan kebutuhan rapat dan kedinasan, Pengelolaan agenda pimpinan dan tata persuratan',
+            'OPERATOR LAYANAN OPERASIONAL' => 'Pengoperasian sarana perkantoran, Layanan operasional harian balai, Pemeliharaan ketertiban administrasi ruang kerja, Dukungan logistik kegiatan pelatihan, Pelayanan informasi dasar tamu dan peserta',
+        ];
+
         foreach ($pegawais as $data) {
+            if (isset($globalSkjByJabatan[$data['jabatan']])) {
+                $data['standar_kompetensi_jabatan'] = $globalSkjByJabatan[$data['jabatan']];
+            }
             Pegawai::updateOrCreate(['nip' => $data['nip']], $data);
         }
 
@@ -152,7 +180,7 @@ class DatabaseSeeder extends Seeder
                 'rencana_pengembangan' => 'Pelatihan Klasikal / Bimtek',
                 'target_jp' => 24,
                 'jp_terealisasi' => 12,
-                'status' => 'Dalam Proses',
+                'status' => 'Belum Memenuhi',
                 'catatan' => 'Sedang mengikuti e-learning LKPP PBJ Tingkat 1',
             ],
             [
@@ -188,7 +216,7 @@ class DatabaseSeeder extends Seeder
                 'rencana_pengembangan' => 'Pelatihan Non-Klasikal / E-learning',
                 'target_jp' => 20,
                 'jp_terealisasi' => 10,
-                'status' => 'Dalam Proses',
+                'status' => 'Belum Memenuhi',
                 'catatan' => 'Sedang menyelesaikan modul MOOC AI Kemnaker',
             ],
             [

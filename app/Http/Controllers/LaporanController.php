@@ -20,23 +20,17 @@ class LaporanController extends Controller
             abort(403, 'Akses modul Laporan Monev hanya untuk Administrator Kepegawaian.');
         }
 
+        $isPegawai = false;
+
         $query = AnalisisKesenjangan::with('pegawai')->latest();
 
         $allAnalisis = $query->get();
 
-        if ($isPegawai && $user->nip) {
-            $totalPegawai = 1;
-            $totalAnalisis = $allAnalisis->count();
-            $totalMemenuhi = $allAnalisis->where('status', 'like', '%Memenuhi%')->count();
-            $totalTargetJp = $allAnalisis->sum('target_jp');
-            $totalRealisasiJp = $allAnalisis->sum('jp_terealisasi');
-        } else {
-            $totalPegawai = Pegawai::count();
-            $totalAnalisis = AnalisisKesenjangan::count();
-            $totalMemenuhi = AnalisisKesenjangan::where('status', 'like', '%Memenuhi%')->count();
-            $totalTargetJp = AnalisisKesenjangan::sum('target_jp');
-            $totalRealisasiJp = AnalisisKesenjangan::sum('jp_terealisasi');
-        }
+        $totalPegawai = Pegawai::count();
+        $totalAnalisis = AnalisisKesenjangan::count();
+        $totalMemenuhi = AnalisisKesenjangan::where('status', 'like', '%Memenuhi%')->count();
+        $totalTargetJp = AnalisisKesenjangan::sum('target_jp');
+        $totalRealisasiJp = AnalisisKesenjangan::sum('jp_terealisasi');
 
         return view('laporan.index', compact(
             'allAnalisis',
@@ -126,7 +120,7 @@ class LaporanController extends Controller
             echo ' <Worksheet ss:Name="Analisis_Kesenjangan">'."\r\n";
             echo '  <Table>'."\r\n";
             echo '   <Column ss:Width="160"/>'."\r\n"; // ID_Monev
-            echo '   <Column ss:Width="160"/>'."\r\n"; // NIP
+            echo '   <Column ss:Width="240"/>'."\r\n"; // Nama_Pegawai
             echo '   <Column ss:Width="360"/>'."\r\n"; // Standar_Kompetensi
             echo '   <Column ss:Width="260"/>'."\r\n"; // Kompetensi_Saat_Ini
             echo '   <Column ss:Width="260"/>'."\r\n"; // Gap_Kesenjangan
@@ -136,7 +130,7 @@ class LaporanController extends Controller
             echo '   <Column ss:Width="160"/>'."\r\n"; // Status
             echo '   <Row ss:Height="24">'."\r\n";
             echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">ID_Monev</Data></Cell>'."\r\n";
-            echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">NIP</Data></Cell>'."\r\n";
+            echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">Nama_Pegawai</Data></Cell>'."\r\n";
             echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">Standar_Kompetensi</Data></Cell>'."\r\n";
             echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">Kompetensi_Saat_Ini</Data></Cell>'."\r\n";
             echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">Gap_Kesenjangan</Data></Cell>'."\r\n";
@@ -146,9 +140,10 @@ class LaporanController extends Controller
             echo '    <Cell ss:StyleID="Header"><Data ss:Type="String">Status</Data></Cell>'."\r\n";
             echo '   </Row>'."\r\n";
             foreach ($analisisRecords as $a) {
+                $namaPegawai = $a->pegawai->nama ?? $a->nip;
                 echo '   <Row ss:Height="22">'."\r\n";
                 echo '    <Cell ss:StyleID="CenterCell"><Data ss:Type="String">'.$xmlEscape($a->id_monev).'</Data></Cell>'."\r\n";
-                echo '    <Cell ss:StyleID="NipText"><Data ss:Type="String">'.$xmlEscape($a->nip).'</Data></Cell>'."\r\n";
+                echo '    <Cell ss:StyleID="TextCell"><Data ss:Type="String">'.$xmlEscape($namaPegawai).'</Data></Cell>'."\r\n";
                 echo '    <Cell ss:StyleID="WrapCell"><Data ss:Type="String">'.$xmlEscape($a->standar_kompetensi).'</Data></Cell>'."\r\n";
                 echo '    <Cell ss:StyleID="WrapCell"><Data ss:Type="String">'.$xmlEscape($a->kompetensi_saat_ini).'</Data></Cell>'."\r\n";
                 echo '    <Cell ss:StyleID="WrapCell"><Data ss:Type="String">'.$xmlEscape($a->gap_kesenjangan).'</Data></Cell>'."\r\n";
@@ -195,7 +190,7 @@ class LaporanController extends Controller
             // Sesuai persis dengan Sheet Analisis_Kesenjangan
             fputcsv($handle, [
                 'ID_Monev',
-                'NIP',
+                'Nama_Pegawai',
                 'Standar_Kompetensi',
                 'Kompetensi_Saat_Ini',
                 'Gap_Kesenjangan',
@@ -206,12 +201,11 @@ class LaporanController extends Controller
             ]);
 
             foreach ($records as $item) {
-                // Gunakan formula ="[NIP]" agar Excel membaca NIP sebagai teks murni tanpa notasi ilmiah (1.98309E+17)
-                $safeNip = '="'.$item->nip.'"';
+                $namaPegawai = $item->pegawai->nama ?? $item->nip;
 
                 fputcsv($handle, [
                     $item->id_monev,
-                    $safeNip,
+                    $namaPegawai,
                     $item->standar_kompetensi,
                     $item->kompetensi_saat_ini,
                     $item->gap_kesenjangan,

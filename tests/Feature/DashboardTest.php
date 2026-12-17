@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AnalisisKesenjangan;
 use App\Models\Pegawai;
 use App\Models\PengajuanJp;
+use App\Models\SkjBukti;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -149,6 +150,9 @@ class DashboardTest extends TestCase
     public function test_create_analisis_kesenjangan(): void
     {
         $pegawai = Pegawai::first();
+        $pegawai->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
 
         $response = $this->post('/analisis', [
             'nip' => $pegawai->nip,
@@ -200,6 +204,9 @@ class DashboardTest extends TestCase
     public function test_admin_can_update_jp_in_rencana_pengembangan(): void
     {
         $analisis = AnalisisKesenjangan::first();
+        $analisis->pegawai?->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
 
         $response = $this->patch('/rencana-pengembangan/'.$analisis->id.'/jp', [
             'jp_terealisasi' => 22,
@@ -253,6 +260,9 @@ class DashboardTest extends TestCase
         Storage::fake('public');
 
         $pegawai = Pegawai::first();
+        $pegawai->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
             [
@@ -374,6 +384,9 @@ class DashboardTest extends TestCase
         ]);
 
         $pegawai = Pegawai::first();
+        $pegawai->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
             [
@@ -401,6 +414,9 @@ class DashboardTest extends TestCase
     public function test_pegawai_cannot_access_standar_skj_and_laporan_monev(): void
     {
         $pegawai = Pegawai::first();
+        $pegawai->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
             [
@@ -435,7 +451,470 @@ class DashboardTest extends TestCase
         // Sidebar for Pegawai does not contain Standar SKJ or Laporan Monev links
         $dashboardResponse = $this->get('/dashboard');
         $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertDontSee(route('kompetensi.index'));
+        $dashboardResponse->assertDontSee('href="'.route('kompetensi.index').'"', false);
         $dashboardResponse->assertDontSee(route('laporan.index'));
+    }
+
+    /**
+     * Test admin dashboard renders the 4 stages panel with CRUD and SKJ edit controls.
+     */
+    public function test_admin_dashboard_renders_4_stages_panel_with_crud_controls(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+
+        $response = $this->get('/dashboard');
+        $response->assertStatus(200);
+        $response->assertDontSee('Panel Kendali Alur 4 Tahapan (CRUD Tahapan ASN)');
+        $response->assertDontSee('Butuh Tindak Lanjut');
+        $response->assertDontSee('Laporan Monev');
+        $response->assertDontSee('Laporan &amp; Audit');
+        $response->assertDontSee('Tahap 2: Rencana Diklat');
+        $response->assertSee('Kewajiban Kompetensi (SKJ)');
+        $response->assertSee('Edit / Input SKJ');
+    }
+
+    /**
+     * Test admin can input custom SKJ and verify 5 standards for a pegawai.
+     */
+    public function test_admin_can_input_and_verify_5_standar_kompetensi_for_pegawai(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::where('role', 'admin')->first();
+        $pegawai = Pegawai::first();
+        $this->actingAs($admin);
+
+        // Admin inputs 5 competency items for this employee
+        $skjInput = 'Kompetensi 1, Kompetensi 2, Kompetensi 3, Kompetensi 4, Kompetensi 5';
+        $updateResponse = $this->post('/standar-kompetensi/pegawai/'.$pegawai->id, [
+            'standar_kompetensi_jabatan' => $skjInput,
+        ]);
+        $updateResponse->assertStatus(302);
+
+        $pegawai->refresh();
+        $this->assertEquals($skjInput, $pegawai->standar_kompetensi_jabatan);
+
+        // Global check: all other employees with the same jabatan share the exact same SKJ
+        $sameJabatanPeers = Pegawai::where('jabatan', $pegawai->jabatan)->get();
+        foreach ($sameJabatanPeers as $peer) {
+            $this->assertEquals($skjInput, $peer->standar_kompetensi_jabatan);
+        }
+
+        // Admin CANNOT verify before Pegawai uploads proof files
+        $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'item' => 'Kompetensi 1',
+            'action' => 'approve',
+        ])->assertStatus(422);
+
+        $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'verify_all' => true,
+        ])->assertStatus(422);
+
+        // Pegawai uploads proof for all 5 items
+        foreach (['Kompetensi 1', 'Kompetensi 2', 'Kompetensi 3', 'Kompetensi 4', 'Kompetensi 5'] as $item) {
+            SkjBukti::create([
+                'nip' => $pegawai->nip,
+                'standar_kompetensi' => $item,
+                'file_bukti' => 'skj_bukti/dummy.pdf',
+                'status' => 'Menunggu Verifikasi',
+            ]);
+        }
+
+        // Now Admin can verify all 5 items via JSON endpoint
+        $verifyResponse = $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'verify_all' => true,
+        ]);
+        $verifyResponse->assertStatus(200)
+            ->assertJson([
+                'verified_count' => 5,
+                'tahap1_verified' => true,
+            ]);
+
+        // Pegawai cannot input or verify SKJ
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_skj_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_skj@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+        $this->post('/standar-kompetensi/pegawai/'.$pegawai->id, [
+            'standar_kompetensi_jabatan' => 'Hack',
+        ])->assertStatus(403);
+        $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'verify_all' => true,
+        ])->assertStatus(403);
+    }
+
+    /**
+     * Test admin can update SKJ inline from dashboard and redirect back to dashboard.
+     */
+    public function test_admin_can_update_skj_from_dashboard(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+
+        $response = $this->post('/standar-kompetensi/update', [
+            'jabatan' => 'INSTRUKTUR AHLI MADYA',
+            'standar_kompetensi_jabatan' => 'Butir SKJ 1, Butir SKJ 2',
+            'redirect_to' => route('dashboard'),
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertDatabaseHas('pegawais', [
+            'jabatan' => 'INSTRUKTUR AHLI MADYA',
+            'standar_kompetensi_jabatan' => 'Butir SKJ 1, Butir SKJ 2',
+        ]);
+    }
+
+    /**
+     * Test admin can perform CRUD operations on Analisis Kesenjangan.
+     */
+    public function test_admin_can_perform_crud_on_analisis_kesenjangan(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+        $pegawai = Pegawai::first();
+        $pegawai->update([
+            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+        ]);
+
+        // 1. Create (Tahap 1 - 4 initialization)
+        $storeResponse = $this->post('/analisis', [
+            'nip' => $pegawai->nip,
+            'standar_kompetensi' => 'Kompetensi Uji',
+            'kompetensi_saat_ini' => 'Kompetensi Saat Ini Uji',
+            'gap_kesenjangan' => 'Gap Uji 123',
+            'rencana_pengembangan' => 'Pelatihan Klasikal / Bimtek',
+            'target_jp' => 20,
+            'jp_terealisasi' => 0,
+            'status' => 'Belum Memenuhi',
+        ]);
+        $storeResponse->assertStatus(302);
+
+        $created = AnalisisKesenjangan::where('gap_kesenjangan', 'Gap Uji 123')->first();
+        $this->assertNotNull($created);
+
+        // 2. Update (Tahap 3 & 4 update)
+        $updateResponse = $this->put('/analisis/'.$created->id, [
+            'standar_kompetensi' => 'Kompetensi Uji Updated',
+            'kompetensi_saat_ini' => 'Kompetensi Saat Ini Uji',
+            'gap_kesenjangan' => 'Gap Uji 123 Updated',
+            'rencana_pengembangan' => 'Pelatihan Klasikal / Bimtek',
+            'target_jp' => 20,
+            'jp_terealisasi' => 20,
+            'status' => 'Memenuhi Hak 20 JP',
+        ]);
+        $updateResponse->assertStatus(302);
+
+        $updated = AnalisisKesenjangan::find($created->id);
+        $this->assertEquals(20, $updated->jp_terealisasi);
+        $this->assertEquals('Memenuhi Hak 20 JP', $updated->status);
+
+        // 3. Delete
+        $deleteResponse = $this->delete('/analisis/'.$created->id);
+        $deleteResponse->assertStatus(302);
+        $this->assertNull(AnalisisKesenjangan::find($created->id));
+    }
+
+    /**
+     * Test Tahap 2 and Klaim JP are blocked until Admin verifies 5 SKJ standards.
+     */
+    public function test_tahap_dua_and_klaim_jp_are_blocked_until_5_standar_kompetensi_verified_by_admin(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $pegawai = Pegawai::first();
+        $pegawai->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4']]); // Only 4 verified
+
+        $this->actingAs($admin);
+
+        // 1. Blocked from creating Tahap 2 (Analisis Kesenjangan)
+        $blockedAnalisis = $this->post('/analisis', [
+            'nip' => $pegawai->nip,
+            'standar_kompetensi' => 'SKJ Test',
+            'kompetensi_saat_ini' => 'Dasar',
+            'gap_kesenjangan' => 'Gap Blocked Test',
+            'rencana_pengembangan' => 'Pelatihan Klasikal / Bimtek',
+            'target_jp' => 20,
+            'jp_terealisasi' => 0,
+        ]);
+        $blockedAnalisis->assertSessionHas('error');
+        $this->assertDatabaseMissing('analisis_kesenjangans', ['gap_kesenjangan' => 'Gap Blocked Test']);
+
+        // 2. Blocked from updating JP in Tahap 2
+        $analisis = AnalisisKesenjangan::where('nip', $pegawai->nip)->first();
+        if ($analisis) {
+            $blockedJp = $this->patch('/rencana-pengembangan/'.$analisis->id.'/jp', [
+                'jp_terealisasi' => 15,
+            ]);
+            $blockedJp->assertSessionHas('error');
+        }
+
+        // 3. Pegawai blocked from submitting Klaim JP & sees lock on dashboard
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_lock_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_lock@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+        $this->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee(route('analisis.index'))
+            ->assertSee(route('pengembangan.index'))
+            ->assertSee(route('pengajuan.index'));
+
+        $blockedClaim = $this->post('/pengajuan-jp', [
+            'nama_pelatihan' => 'Pelatihan Terblokir',
+            'jumlah_jp' => 10,
+        ]);
+        $blockedClaim->assertSessionHas('error');
+        $this->assertDatabaseMissing('pengajuan_jps', ['nama_pelatihan' => 'Pelatihan Terblokir']);
+    }
+
+    /**
+     * Test Opsi A: Pegawai uploads SKJ proof and Admin can view, approve, or reject with notes.
+     */
+    public function test_pegawai_can_upload_skj_bukti_and_admin_can_verify_or_reject(): void
+    {
+        Storage::fake('public');
+
+        $pegawai = Pegawai::first();
+        $skjItems = array_values(array_filter(array_map('trim', explode(',', (string) $pegawai->standar_kompetensi_jabatan))));
+        $targetItem = $skjItems[0] ?? 'Kompetensi Uji 1';
+        $secondItem = $skjItems[1] ?? 'Kompetensi Uji 2';
+
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_bukti_test'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_bukti@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+
+        // 0. Pegawai CANNOT upload bukti for #2 before #1 is verified by Admin
+        $this->actingAs($pegawaiUser);
+        $this->get('/dashboard')->assertSee('Menunggu verifikasi standar #1');
+
+        $blockedSecondUpload = $this->post('/standar-kompetensi/bukti', [
+            'standar_kompetensi' => $secondItem,
+            'file_bukti' => UploadedFile::fake()->create('bukti-2.pdf', 200, 'application/pdf'),
+        ]);
+        $blockedSecondUpload->assertSessionHas('error');
+        $this->assertDatabaseMissing('skj_buktis', [
+            'nip' => $pegawai->nip,
+            'standar_kompetensi' => $secondItem,
+        ]);
+
+        // 1. Pegawai uploads proof file for #1
+        $this->actingAs($pegawaiUser);
+        $file = UploadedFile::fake()->create('bukti-kompetensi.pdf', 300, 'application/pdf');
+        $uploadResponse = $this->post('/standar-kompetensi/bukti', [
+            'standar_kompetensi' => $targetItem,
+            'file_bukti' => $file,
+            'keterangan_pegawai' => 'Sertifikat Diklat 2026',
+        ]);
+        $uploadResponse->assertSessionHas('success');
+
+        $this->assertDatabaseHas('skj_buktis', [
+            'nip' => $pegawai->nip,
+            'standar_kompetensi' => $targetItem,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+
+        $bukti = SkjBukti::where('nip', $pegawai->nip)
+            ->where('standar_kompetensi', $targetItem)
+            ->firstOrFail();
+
+        // Owner can download proof
+        $this->get('/standar-kompetensi/bukti/'.$bukti->id)->assertStatus(200);
+
+        // Other pegawai cannot download proof
+        $otherPegawai = Pegawai::where('nip', '!=', $pegawai->nip)->first();
+        $otherUser = User::firstOrCreate(
+            ['username' => 'pegawai_other_bukti'],
+            [
+                'name' => $otherPegawai->nama,
+                'email' => 'other_bukti@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $otherPegawai->nip,
+            ]
+        );
+        $this->actingAs($otherUser);
+        $this->get('/standar-kompetensi/bukti/'.$bukti->id)->assertStatus(403);
+
+        // 2. Admin can download proof and reject with notes
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+        $this->get('/standar-kompetensi/bukti/'.$bukti->id)->assertStatus(200);
+
+        $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'item' => $targetItem,
+            'action' => 'reject',
+            'catatan_admin' => 'Dokumen kurang jelas',
+        ])->assertStatus(200);
+
+        $this->assertDatabaseHas('skj_buktis', [
+            'id' => $bukti->id,
+            'status' => 'Ditolak',
+            'catatan_admin' => 'Dokumen kurang jelas',
+        ]);
+
+        // 3. Admin approves proof
+        $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
+            'item' => $targetItem,
+            'action' => 'approve',
+        ])->assertStatus(200);
+
+        $this->assertDatabaseHas('skj_buktis', [
+            'id' => $bukti->id,
+            'status' => 'Terverifikasi',
+        ]);
+        $pegawai->refresh();
+        $this->assertContains($targetItem, $pegawai->skj_verifikasi ?? []);
+
+        // 4. Now that #1 is verified, Pegawai CAN upload proof for #2
+        $this->actingAs($pegawaiUser);
+        $secondUpload = $this->post('/standar-kompetensi/bukti', [
+            'standar_kompetensi' => $secondItem,
+            'file_bukti' => UploadedFile::fake()->create('bukti-2.pdf', 200, 'application/pdf'),
+        ]);
+        $secondUpload->assertSessionHas('success');
+        $this->assertDatabaseHas('skj_buktis', [
+            'nip' => $pegawai->nip,
+            'standar_kompetensi' => $secondItem,
+            'status' => 'Menunggu Verifikasi',
+        ]);
+    }
+
+    /**
+     * Test Admin can record peningkatan kompetensi directly for any Pegawai.
+     */
+    public function test_admin_can_record_peningkatan_kompetensi_for_pegawai(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $pegawai = Pegawai::first();
+        $analisis = AnalisisKesenjangan::where('nip', $pegawai->nip)->first();
+        $initialJp = $analisis ? (int) $analisis->jp_terealisasi : 0;
+
+        $this->actingAs($admin);
+
+        $response = $this->post('/peningkatan-kompetensi', [
+            'nip' => $pegawai->nip,
+            'nama_pelatihan' => 'Diklat Peningkatan Kompetensi Teknis Vokasi',
+            'penyelenggara' => 'Pusdiklat Kemnaker',
+            'tanggal_pelatihan' => '2026-12-10',
+            'jumlah_jp' => 15,
+            'catatan_verifikator' => 'Peningkatan kompetensi tahunan',
+        ]);
+
+        $response->assertRedirect(route('dashboard', ['nip' => $pegawai->nip]));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('pengajuan_jps', [
+            'nip' => $pegawai->nip,
+            'nama_pelatihan' => 'Diklat Peningkatan Kompetensi Teknis Vokasi',
+            'jumlah_jp' => 15,
+            'status' => 'Disetujui',
+        ]);
+
+        if ($analisis) {
+            $analisis->refresh();
+            $this->assertEquals($initialJp + 15, $analisis->jp_terealisasi);
+        }
+
+        // Pegawai cannot call admin peningkatan endpoint
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_peningkatan_block'],
+            [
+                'name' => $pegawai->nama,
+                'email' => 'pegawai_peningkatan@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawai->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+        $this->get('/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Diklat Peningkatan Kompetensi Teknis Vokasi');
+
+        $this->post('/peningkatan-kompetensi', [
+            'nip' => $pegawai->nip,
+            'nama_pelatihan' => 'Bypass',
+            'jumlah_jp' => 20,
+        ])->assertStatus(403);
+    }
+
+    /**
+     * Comprehensive smoke test: verify all application routes and filters run without 500 errors
+     * for both Administrator and Pegawai roles.
+     */
+    public function test_all_routes_and_features_render_without_errors_for_admin_and_pegawai(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin);
+
+        // Admin routes (including filters and aliases)
+        $adminRoutes = [
+            '/',
+            '/dashboard',
+            '/pegawai',
+            '/pegawai?search=Instruktur&jabatan=all',
+            '/analisis',
+            '/analisis?search=20&status=Belum+Memenuhi',
+            '/pemantauan-kesenjangan',
+            '/standar-kompetensi',
+            '/standar-kompetensi?search=INSTRUKTUR',
+            '/rencana-pengembangan',
+            '/rencana-diklat',
+            '/verifikasi-jp',
+            '/laporan',
+            '/reports',
+            '/laporan/export-excel',
+            '/laporan/export-csv',
+            '/laporan/export-pegawai-csv',
+            '/unit-kerja',
+            '/pengaturan',
+        ];
+
+        foreach ($adminRoutes as $uri) {
+            $this->get($uri)->assertStatus(200);
+        }
+
+        // Pegawai without analisis_kesenjangans record
+        $pegawaiNoAnalisis = Pegawai::doesntHave('analisisKesenjangan')->first() ?? Pegawai::first();
+        $pegawaiUser = User::firstOrCreate(
+            ['username' => 'pegawai_smoke_test'],
+            [
+                'name' => $pegawaiNoAnalisis->nama,
+                'email' => 'pegawai_smoke@bpvpkendari.kemnaker.go.id',
+                'password' => bcrypt('secret'),
+                'role' => 'pegawai',
+                'nip' => $pegawaiNoAnalisis->nip,
+            ]
+        );
+        $this->actingAs($pegawaiUser);
+
+        foreach (['/', '/dashboard', '/pegawai', '/analisis', '/rencana-pengembangan', '/verifikasi-jp', '/unit-kerja'] as $uri) {
+            $this->get($uri)->assertStatus(200);
+        }
+
+        foreach (['/standar-kompetensi', '/laporan', '/laporan/export-excel', '/laporan/export-csv', '/laporan/export-pegawai-csv', '/pengaturan'] as $restrictedUri) {
+            $this->get($restrictedUri)->assertStatus(403);
+        }
     }
 }

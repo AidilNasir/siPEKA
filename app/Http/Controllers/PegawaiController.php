@@ -78,6 +78,12 @@ class PegawaiController extends Controller
             'standar_kompetensi_jabatan' => 'nullable|string',
         ]);
 
+        if (empty($validated['standar_kompetensi_jabatan'])) {
+            $validated['standar_kompetensi_jabatan'] = Pegawai::where('jabatan', $validated['jabatan'])
+                ->whereNotNull('standar_kompetensi_jabatan')
+                ->value('standar_kompetensi_jabatan');
+        }
+
         Pegawai::create($validated);
 
         return redirect()->route('pegawai.index')->with('success', 'Data ASN Pegawai berhasil ditambahkan.');

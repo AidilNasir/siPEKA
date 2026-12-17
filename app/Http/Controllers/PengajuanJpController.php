@@ -51,6 +51,7 @@ class PengajuanJpController extends Controller
 
         // For Pegawai: show personal submissions
         $nip = $user->nip;
+
         $myPengajuan = PengajuanJp::with('analisisKesenjangan')
             ->where('nip', $nip)
             ->latest()
@@ -98,6 +99,11 @@ class PengajuanJpController extends Controller
             return back()->with('error', 'Akun Anda belum terhubung dengan data NIP Pegawai.');
         }
 
+        $pegawai = Pegawai::where('nip', $nip)->first();
+        if ($pegawai && ! $pegawai->hasCompletedTahapSatu()) {
+            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum mengajukan klaim sertifikat JP.');
+        }
+
         // Auto link to latest gap analysis of the employee
         $latestAnalisis = AnalisisKesenjangan::where('nip', $nip)->latest()->first();
 
@@ -119,6 +125,61 @@ class PengajuanJpController extends Controller
         ]);
 
         return back()->with('status', 'Pengajuan klaim '.$validated['jumlah_jp'].' JP berhasil dikirim! Menunggu verifikasi dari Administrator Kepegawaian.');
+    }
+
+    /**
+     * Store a competency development (peningkatan kompetensi) record directly by Admin for any Pegawai.
+     */
+    public function storeAdminPeningkatan(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user || ! $user->isAdmin()) {
+            abort(403, 'Hanya Administrator yang berwenang mencatat peningkatan kompetensi pegawai.');
+        }
+
+        $validated = $request->validate([
+            'nip' => 'required|string|exists:pegawais,nip',
+            'nama_pelatihan' => 'required|string|max:255',
+            'penyelenggara' => 'nullable|string|max:255',
+            'tanggal_pelatihan' => 'nullable|date',
+            'jumlah_jp' => 'required|integer|min:1|max:500',
+            'file_sertifikat' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'catatan_verifikator' => 'nullable|string|max:500',
+        ]);
+
+        $nip = $validated['nip'];
+        $latestAnalisis = AnalisisKesenjangan::where('nip', $nip)->latest()->first();
+
+        $filePath = null;
+        if ($request->hasFile('file_sertifikat')) {
+            $filePath = $request->file('file_sertifikat')->store('sertifikat', 'public');
+        }
+
+        PengajuanJp::create([
+            'nip' => $nip,
+            'analisis_kesenjangan_id' => $latestAnalisis?->id,
+            'nama_pelatihan' => $validated['nama_pelatihan'],
+            'penyelenggara' => $validated['penyelenggara'] ?? null,
+            'tanggal_pelatihan' => $validated['tanggal_pelatihan'] ?? null,
+            'jumlah_jp' => $validated['jumlah_jp'],
+            'file_sertifikat' => $filePath,
+            'status' => 'Disetujui',
+            'catatan_verifikator' => $validated['catatan_verifikator'] ?? 'Dicatat langsung oleh Administrator.',
+            'verified_by' => $user->id,
+            'verified_at' => now(),
+        ]);
+
+        if ($latestAnalisis) {
+            $latestAnalisis->jp_terealisasi = (int) $latestAnalisis->jp_terealisasi + (int) $validated['jumlah_jp'];
+            if ($latestAnalisis->jp_terealisasi >= $latestAnalisis->target_jp) {
+                $latestAnalisis->status = $latestAnalisis->target_jp >= 100 ? 'Memenuhi Hak 100 JP' : 'Memenuhi Hak 20 JP';
+            } else {
+                $latestAnalisis->status = 'Belum Memenuhi';
+            }
+            $latestAnalisis->save();
+        }
+
+        return redirect()->route('dashboard', ['nip' => $nip])->with('success', 'Peningkatan kompetensi (+'.$validated['jumlah_jp'].' JP) berhasil dicatat untuk pegawai terkait.');
     }
 
     /**
@@ -147,8 +208,6 @@ class PengajuanJpController extends Controller
             // Recalculate status
             if ($analisis->jp_terealisasi >= $analisis->target_jp) {
                 $analisis->status = $analisis->target_jp >= 100 ? 'Memenuhi Hak 100 JP' : 'Memenuhi Hak 20 JP';
-            } elseif ($analisis->jp_terealisasi > 0) {
-                $analisis->status = 'Dalam Proses';
             } else {
                 $analisis->status = 'Belum Memenuhi';
             }

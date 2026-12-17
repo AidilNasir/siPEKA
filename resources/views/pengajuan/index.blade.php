@@ -59,9 +59,9 @@
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Menunggu Verifikasi</span>
                 <div class="text-amber-500 shrink-0">
-                    <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="12" r="9" stroke-width="2.5" class="opacity-20" />
-                        <path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.5" stroke-linecap="round" />
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
                     </svg>
                 </div>
             </div>
@@ -398,9 +398,9 @@
                                         <polyline points="22 4 12 14.01 9 11.01" />
                                     </svg>
                                 @elseif($item->status === 'Menunggu Verifikasi')
-                                    <svg class="w-3.5 h-3.5 text-amber-500 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                        <circle cx="12" cy="12" r="9" stroke-width="2.5" class="opacity-20" />
-                                        <path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.5" stroke-linecap="round" />
+                                    <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
                                     </svg>
                                 @else
                                     <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

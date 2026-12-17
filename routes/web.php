@@ -31,6 +31,10 @@ Route::middleware('auth')->group(function () {
     // 3. Standar Kompetensi Jabatan (SKJ)
     Route::get('/standar-kompetensi', [StandarKompetensiController::class, 'index'])->name('kompetensi.index');
     Route::post('/standar-kompetensi/update', [StandarKompetensiController::class, 'update'])->name('kompetensi.update');
+    Route::post('/standar-kompetensi/pegawai/{pegawai}', [StandarKompetensiController::class, 'updatePegawaiSkj'])->name('kompetensi.pegawai.update');
+    Route::post('/standar-kompetensi/pegawai/{pegawai}/verify', [StandarKompetensiController::class, 'verifyPegawaiSkj'])->name('kompetensi.pegawai.verify');
+    Route::post('/standar-kompetensi/bukti', [StandarKompetensiController::class, 'storeBukti'])->name('kompetensi.bukti.store');
+    Route::get('/standar-kompetensi/bukti/{skjBukti}', [StandarKompetensiController::class, 'downloadBukti'])->name('kompetensi.bukti.download');
 
     // 4. Rencana Pengembangan & Hak 20 JP
     Route::get('/rencana-pengembangan', [RencanaPengembanganController::class, 'index'])->name('pengembangan.index');
@@ -47,6 +51,7 @@ Route::middleware('auth')->group(function () {
     // 6. Pengajuan & Verifikasi JP (Klaim Sertifikat Pegawai)
     Route::get('/verifikasi-jp', [PengajuanJpController::class, 'index'])->name('pengajuan.index');
     Route::post('/pengajuan-jp', [PengajuanJpController::class, 'store'])->name('pengajuan.store');
+    Route::post('/peningkatan-kompetensi', [PengajuanJpController::class, 'storeAdminPeningkatan'])->name('peningkatan.store');
     Route::post('/verifikasi-jp/{pengajuan}/approve', [PengajuanJpController::class, 'approve'])->name('pengajuan.approve');
     Route::post('/verifikasi-jp/{pengajuan}/reject', [PengajuanJpController::class, 'reject'])->name('pengajuan.reject');
     Route::get('/pengajuan-jp/{pengajuan}/sertifikat', [PengajuanJpController::class, 'downloadSertifikat'])->name('pengajuan.sertifikat');

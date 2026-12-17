@@ -73,28 +73,11 @@
             </div>
         </div>
 
-        <!-- Card 3: Dalam Proses -->
+        <!-- Card 3: Belum Memenuhi -->
         <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Dalam Proses Diklat</span>
-                <div class="text-indigo-600 shrink-0">
-                    <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="12" r="9" stroke-width="2.5" class="opacity-20" />
-                        <path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.5" stroke-linecap="round" />
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2.5 sm:mt-3">
-                <p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 tracking-tight">{{ $totalProcess }}</p>
-                <p class="text-[11px] sm:text-xs text-indigo-600 font-semibold mt-0.5">Sedang Mengikuti Bimtek</p>
-            </div>
-        </div>
-
-        <!-- Card 4: Belum Memenuhi / Kritis -->
-        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Memenuhi / Kritis</span>
-                <div class="text-rose-600 shrink-0">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Belum Memenuhi</span>
+                <div class="text-amber-500 shrink-0">
                     <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="8" x2="12" y2="12" />
@@ -103,7 +86,25 @@
                 </div>
             </div>
             <div class="mt-2.5 sm:mt-3">
-                <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">{{ $totalUnmet }}</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 tracking-tight">{{ $totalBelumMemenuhi }}</p>
+                <p class="text-[11px] sm:text-xs text-amber-600 font-semibold mt-0.5">Perlu Pemenuhan JP</p>
+            </div>
+        </div>
+
+        <!-- Card 4: Kesenjangan Kritis -->
+        <div class="rounded-2xl bg-white p-4 sm:p-4.5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Kesenjangan Kritis</span>
+                <div class="text-rose-600 shrink-0">
+                    <svg class="w-5 h-5 stroke-[2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2.5 sm:mt-3">
+                <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">{{ $totalKritis }}</p>
                 <p class="text-[11px] sm:text-xs text-rose-600 font-semibold mt-0.5">Prioritas Intervensi</p>
             </div>
         </div>
@@ -311,9 +312,9 @@
                                         <polyline points="22 4 12 14.01 9 11.01" />
                                     </svg>
                                 @elseif(str_contains($item->status, 'Proses'))
-                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                        <circle cx="12" cy="12" r="9" stroke-width="2.5" class="opacity-20" />
-                                        <path d="M12 3a9 9 0 0 1 9 9" stroke-width="2.5" stroke-linecap="round" />
+                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
                                     </svg>
                                 @elseif(str_contains($item->status, 'Kritis'))
                                     <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -563,7 +564,6 @@
                     <select name="status" x-model="currentAnalisis.status" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:outline-none">
                         <option value="Memenuhi Hak 20 JP">Memenuhi Hak 20 JP</option>
                         <option value="Memenuhi Hak 100 JP">Memenuhi Hak 100 JP</option>
-                        <option value="Dalam Proses">Dalam Proses</option>
                         <option value="Belum Memenuhi">Belum Memenuhi</option>
                         <option value="Kesenjangan Kritis">Kesenjangan Kritis</option>
                     </select>
@@ -627,6 +627,85 @@
                 </div>
             </div>
 
+            <!-- 4-Stage Stepper Cards Inside Detail Modal (Figma-grade Matching Stepper) -->
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <!-- Tahap 1 Card -->
+                <div class="p-3 rounded-2xl border bg-emerald-50/50 border-emerald-200 flex flex-col justify-between text-left">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-5 h-5 rounded-md bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center">1</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full">✓ Tuntas</span>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-slate-900 text-[11px]">Tahap 1: SKJ</h5>
+                        <p class="text-[10px] text-slate-500">Terverifikasi Admin</p>
+                    </div>
+                </div>
+
+                <!-- Tahap 2 Card -->
+                <div class="p-3 rounded-2xl border bg-emerald-50/50 border-emerald-200 flex flex-col justify-between text-left">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="w-5 h-5 rounded-md bg-[#091E3A] text-white font-black text-[10px] flex items-center justify-center">2</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full">✓ Ditetapkan</span>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-slate-900 text-[11px]">Tahap 2: Diklat</h5>
+                        <p class="text-[10px] text-slate-500 truncate" x-text="currentAnalisis.rencana_pengembangan || '-'"></p>
+                    </div>
+                </div>
+
+                <!-- Tahap 3 Card -->
+                <div 
+                    class="p-3 rounded-2xl border flex flex-col justify-between text-left"
+                    :class="(currentAnalisis.jp_terealisasi >= currentAnalisis.target_jp && currentAnalisis.target_jp > 0) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-sky-50/50 border-sky-200'"
+                >
+                    <div class="flex items-center justify-between mb-1">
+                        <span 
+                            class="w-5 h-5 rounded-md text-white font-black text-[10px] flex items-center justify-center"
+                            :class="(currentAnalisis.jp_terealisasi >= currentAnalisis.target_jp && currentAnalisis.target_jp > 0) ? 'bg-emerald-600' : 'bg-blue-600'"
+                        >3</span>
+                        <span 
+                            class="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                            :class="(currentAnalisis.jp_terealisasi >= currentAnalisis.target_jp && currentAnalisis.target_jp > 0) ? 'text-emerald-700 bg-emerald-100' : 'text-sky-700 bg-sky-100'"
+                            x-text="Math.min(100, Math.round(((currentAnalisis.jp_terealisasi || 0) / (currentAnalisis.target_jp || 20)) * 100)) + '%'"
+                        ></span>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-slate-900 text-[11px]">Tahap 3: Bukti JP</h5>
+                        <p class="text-[10px] text-slate-500 font-mono" x-text="(currentAnalisis.jp_terealisasi || 0) + '/' + (currentAnalisis.target_jp || 20) + ' JP'"></p>
+                    </div>
+                </div>
+
+                <!-- Tahap 4 Card -->
+                <div 
+                    class="p-3 rounded-2xl border flex flex-col justify-between text-left"
+                    :class="(currentAnalisis.status || '').includes('Memenuhi') ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'"
+                >
+                    <div class="flex items-center justify-between mb-1">
+                        <span 
+                            class="w-5 h-5 rounded-md text-white font-black text-[10px] flex items-center justify-center"
+                            :class="(currentAnalisis.status || '').includes('Memenuhi') ? 'bg-emerald-600' : 'bg-slate-400'"
+                        >4</span>
+                        <span 
+                            class="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                            :class="{
+                                'text-emerald-700 bg-emerald-100': (currentAnalisis.status || '').includes('Memenuhi'),
+                                'text-amber-700 bg-amber-100': (currentAnalisis.status || '') === 'Belum Memenuhi',
+                                'text-rose-700 bg-rose-100': (currentAnalisis.status || '') === 'Kesenjangan Kritis'
+                            }"
+                            x-text="(currentAnalisis.status || '').includes('Memenuhi') ? '✓ Tuntas' : 'Monev'"
+                        ></span>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-slate-900 text-[11px]">Tahap 4: Rapor</h5>
+                        <p class="text-[10px] font-semibold truncate" :class="{
+                            'text-emerald-700': (currentAnalisis.status || '').includes('Memenuhi'),
+                            'text-amber-700': (currentAnalisis.status || '') === 'Belum Memenuhi',
+                            'text-rose-700': (currentAnalisis.status || '') === 'Kesenjangan Kritis'
+                        }" x-text="currentAnalisis.status || '-'"></p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Kompetensi & Gap Breakdown -->
             <div class="mt-4 space-y-3">
                 <!-- SKJ -->
@@ -662,8 +741,8 @@
                         <span class="text-base font-extrabold text-[#091E3A]" x-text="(currentAnalisis.jp_terealisasi || 0) + ' / ' + (currentAnalisis.target_jp || 20) + ' JP'"></span>
                         <span class="font-bold text-xs" :class="{
                             'text-emerald-600': (currentAnalisis.status || '').includes('Memenuhi'),
-                            'text-indigo-600': (currentAnalisis.status || '') === 'Dalam Proses',
-                            'text-rose-600': (currentAnalisis.status || '') === 'Belum Memenuhi' || (currentAnalisis.status || '') === 'Kesenjangan Kritis'
+                            'text-amber-600': (currentAnalisis.status || '') === 'Belum Memenuhi',
+                            'text-rose-600': (currentAnalisis.status || '') === 'Kesenjangan Kritis'
                         }" x-text="currentAnalisis.status"></span>
                     </div>
                     <p class="text-[11px] text-slate-400" x-text="'Persentase Capaian: ' + Math.min(100, Math.round(((currentAnalisis.jp_terealisasi || 0) / (currentAnalisis.target_jp || 20)) * 100)) + '%'"></p>

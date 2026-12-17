@@ -63,13 +63,17 @@ class AnalisisKesenjanganController extends Controller
             $scopedQuery = AnalisisKesenjangan::where('nip', $user->nip);
             $totalEvaluated = (clone $scopedQuery)->count();
             $totalMet = (clone $scopedQuery)->where('status', 'like', '%Memenuhi%')->count();
-            $totalProcess = (clone $scopedQuery)->where('status', 'like', '%Proses%')->count();
-            $totalUnmet = (clone $scopedQuery)->whereIn('status', ['Belum Memenuhi', 'Kesenjangan Kritis'])->count();
+            $totalBelumMemenuhi = (clone $scopedQuery)->where('status', 'Belum Memenuhi')->count();
+            $totalKritis = (clone $scopedQuery)->where('status', 'like', '%Kritis%')->count();
+            $totalProcess = 0;
+            $totalUnmet = $totalBelumMemenuhi + $totalKritis;
         } else {
             $totalEvaluated = AnalisisKesenjangan::count();
             $totalMet = AnalisisKesenjangan::where('status', 'like', '%Memenuhi%')->count();
-            $totalProcess = AnalisisKesenjangan::where('status', 'like', '%Proses%')->count();
-            $totalUnmet = AnalisisKesenjangan::whereIn('status', ['Belum Memenuhi', 'Kesenjangan Kritis'])->count();
+            $totalBelumMemenuhi = AnalisisKesenjangan::where('status', 'Belum Memenuhi')->count();
+            $totalKritis = AnalisisKesenjangan::where('status', 'like', '%Kritis%')->count();
+            $totalProcess = 0;
+            $totalUnmet = $totalBelumMemenuhi + $totalKritis;
         }
 
         return view('analisis.index', compact(
@@ -79,6 +83,8 @@ class AnalisisKesenjanganController extends Controller
             'allPegawai',
             'totalEvaluated',
             'totalMet',
+            'totalBelumMemenuhi',
+            'totalKritis',
             'totalProcess',
             'totalUnmet'
         ));
@@ -105,6 +111,11 @@ class AnalisisKesenjanganController extends Controller
             'catatan' => 'nullable|string',
         ]);
 
+        $pegawai = Pegawai::where('nip', $validated['nip'])->firstOrFail();
+        if (! $pegawai->hasCompletedTahapSatu()) {
+            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum lanjut ke Tahap 2.');
+        }
+
         // Auto-assign ID_Monev matching the spreadsheet standard
         $validated['id_monev'] = 'GAP-'.(string) round(microtime(true) * 1000);
 
@@ -112,8 +123,6 @@ class AnalisisKesenjanganController extends Controller
         if (empty($validated['status'])) {
             if ($validated['jp_terealisasi'] >= $validated['target_jp']) {
                 $validated['status'] = $validated['target_jp'] >= 100 ? 'Memenuhi Hak 100 JP' : 'Memenuhi Hak 20 JP';
-            } elseif ($validated['jp_terealisasi'] > 0) {
-                $validated['status'] = 'Dalam Proses';
             } else {
                 $validated['status'] = 'Belum Memenuhi';
             }
@@ -121,7 +130,11 @@ class AnalisisKesenjanganController extends Controller
 
         AnalisisKesenjangan::create($validated);
 
-        return redirect()->route('analisis.index')->with('success', 'Analisis Kesenjangan ASN berhasil dicatat dengan ID: '.$validated['id_monev']);
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))->with('success', 'Analisis Kesenjangan ASN berhasil dicatat dengan ID: '.$validated['id_monev']);
+        }
+
+        return redirect()->back(fallback: route('analisis.index'))->with('success', 'Analisis Kesenjangan ASN berhasil dicatat dengan ID: '.$validated['id_monev']);
     }
 
     /**
@@ -148,7 +161,11 @@ class AnalisisKesenjanganController extends Controller
 
         $analisis->update($validated);
 
-        return redirect()->route('analisis.index')->with('success', 'Data Analisis Kesenjangan berhasil diperbarui.');
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))->with('success', 'Data Analisis Kesenjangan berhasil diperbarui.');
+        }
+
+        return redirect()->back(fallback: route('analisis.index'))->with('success', 'Data Analisis Kesenjangan berhasil diperbarui.');
     }
 
     /**
@@ -163,6 +180,10 @@ class AnalisisKesenjanganController extends Controller
         $analisis = $id instanceof AnalisisKesenjangan ? $id : AnalisisKesenjangan::findOrFail($id);
         $analisis->delete();
 
-        return redirect()->route('analisis.index')->with('success', 'Data Analisis Kesenjangan berhasil dihapus.');
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))->with('success', 'Data Analisis Kesenjangan berhasil dihapus.');
+        }
+
+        return redirect()->back(fallback: route('analisis.index'))->with('success', 'Data Analisis Kesenjangan berhasil dihapus.');
     }
 }
