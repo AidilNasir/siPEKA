@@ -250,7 +250,7 @@ class AuthTest extends TestCase
         $analisisA = AnalisisKesenjangan::with('pegawai')->first();
         $this->assertNotNull($analisisA);
         $pegawaiA = $analisisA->pegawai;
-        $pegawaiA->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5']]);
+        $pegawaiA->update(['skj_verifikasi' => $pegawaiA->skjList()]);
         $pegawaiA->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5']]);
 
         $analisisB = AnalisisKesenjangan::with('pegawai')->where('nip', '!=', $pegawaiA->nip)->first();
@@ -279,7 +279,7 @@ class AuthTest extends TestCase
         $analisisA = AnalisisKesenjangan::with('pegawai')->first();
         $this->assertNotNull($analisisA);
         $pegawaiA = $analisisA->pegawai;
-        $pegawaiA->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5']]);
+        $pegawaiA->update(['skj_verifikasi' => $pegawaiA->skjList()]);
         $pegawaiA->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5']]);
 
         $analisisB = AnalisisKesenjangan::with('pegawai')->where('nip', '!=', $pegawaiA->nip)->first();

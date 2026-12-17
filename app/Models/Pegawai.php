@@ -68,18 +68,36 @@ class Pegawai extends Model
     }
 
     /**
-     * Count how many SKJ standards have been verified by Admin.
+     * Get the list of required SKJ competency items for this ASN.
+     *
+     * @return list<string>
      */
-    public function verifiedSkjCount(): int
+    public function skjList(): array
     {
-        return is_array($this->skj_verifikasi) ? count($this->skj_verifikasi) : 0;
+        if (empty($this->standar_kompetensi_jabatan)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $this->standar_kompetensi_jabatan))));
     }
 
     /**
-     * Check whether Tahap 1 (5 SKJ standards verified by Admin) is completed.
+     * Count how many required SKJ standards have been verified by Admin.
+     */
+    public function verifiedSkjCount(): int
+    {
+        $verified = is_array($this->skj_verifikasi) ? $this->skj_verifikasi : [];
+
+        return count(array_intersect($this->skjList(), $verified));
+    }
+
+    /**
+     * Check whether Tahap 1 (all required SKJ standards determined by Admin verified) is completed.
      */
     public function hasCompletedTahapSatu(): bool
     {
-        return $this->verifiedSkjCount() >= 5;
+        $totalRequired = count($this->skjList());
+
+        return $totalRequired > 0 && $this->verifiedSkjCount() >= $totalRequired;
     }
 }

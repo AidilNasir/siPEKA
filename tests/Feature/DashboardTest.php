@@ -151,7 +151,7 @@ class DashboardTest extends TestCase
     {
         $pegawai = Pegawai::first();
         $pegawai->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+            'skj_verifikasi' => $pegawai->skjList(),
         ]);
 
         $response = $this->post('/analisis', [
@@ -204,9 +204,11 @@ class DashboardTest extends TestCase
     public function test_admin_can_update_jp_in_rencana_pengembangan(): void
     {
         $analisis = AnalisisKesenjangan::first();
-        $analisis->pegawai?->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
-        ]);
+        if ($analisis->pegawai) {
+            $analisis->pegawai->update([
+                'skj_verifikasi' => $analisis->pegawai->skjList(),
+            ]);
+        }
 
         $response = $this->patch('/rencana-pengembangan/'.$analisis->id.'/jp', [
             'jp_terealisasi' => 22,
@@ -261,7 +263,7 @@ class DashboardTest extends TestCase
 
         $pegawai = Pegawai::first();
         $pegawai->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+            'skj_verifikasi' => $pegawai->skjList(),
         ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
@@ -385,7 +387,7 @@ class DashboardTest extends TestCase
 
         $pegawai = Pegawai::first();
         $pegawai->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+            'skj_verifikasi' => $pegawai->skjList(),
         ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
@@ -415,7 +417,7 @@ class DashboardTest extends TestCase
     {
         $pegawai = Pegawai::first();
         $pegawai->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+            'skj_verifikasi' => $pegawai->skjList(),
         ]);
         $pegawaiUser = User::firstOrCreate(
             ['username' => 'pegawai_test'],
@@ -485,17 +487,18 @@ class DashboardTest extends TestCase
         $pegawai = Pegawai::first();
         $this->actingAs($admin);
 
-        // Admin inputs 5 competency items for this employee
-        $skjInput = 'Kompetensi 1, Kompetensi 2, Kompetensi 3, Kompetensi 4, Kompetensi 5';
+        // Admin inputs 3 custom competency items (not forced to be 5) with sync_jabatan
+        $skjInput = 'Kompetensi 1, Kompetensi 2, Kompetensi 3';
         $updateResponse = $this->post('/standar-kompetensi/pegawai/'.$pegawai->id, [
             'standar_kompetensi_jabatan' => $skjInput,
+            'sync_jabatan' => true,
         ]);
         $updateResponse->assertStatus(302);
 
         $pegawai->refresh();
         $this->assertEquals($skjInput, $pegawai->standar_kompetensi_jabatan);
 
-        // Global check: all other employees with the same jabatan share the exact same SKJ
+        // Global check when sync_jabatan is enabled: all peers with same jabatan share it
         $sameJabatanPeers = Pegawai::where('jabatan', $pegawai->jabatan)->get();
         foreach ($sameJabatanPeers as $peer) {
             $this->assertEquals($skjInput, $peer->standar_kompetensi_jabatan);
@@ -511,8 +514,8 @@ class DashboardTest extends TestCase
             'verify_all' => true,
         ])->assertStatus(422);
 
-        // Pegawai uploads proof for all 5 items
-        foreach (['Kompetensi 1', 'Kompetensi 2', 'Kompetensi 3', 'Kompetensi 4', 'Kompetensi 5'] as $item) {
+        // Pegawai uploads proof for all 3 required items
+        foreach (['Kompetensi 1', 'Kompetensi 2', 'Kompetensi 3'] as $item) {
             SkjBukti::create([
                 'nip' => $pegawai->nip,
                 'standar_kompetensi' => $item,
@@ -521,13 +524,14 @@ class DashboardTest extends TestCase
             ]);
         }
 
-        // Now Admin can verify all 5 items via JSON endpoint
+        // Now Admin can verify all 3 items -> Tahap 1 completes dynamically (3/3) without requiring 5
         $verifyResponse = $this->postJson('/standar-kompetensi/pegawai/'.$pegawai->id.'/verify', [
             'verify_all' => true,
         ]);
         $verifyResponse->assertStatus(200)
             ->assertJson([
-                'verified_count' => 5,
+                'verified_count' => 3,
+                'total_required' => 3,
                 'tahap1_verified' => true,
             ]);
 
@@ -581,7 +585,7 @@ class DashboardTest extends TestCase
         $this->actingAs($admin);
         $pegawai = Pegawai::first();
         $pegawai->update([
-            'skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4', 'SKJ 5'],
+            'skj_verifikasi' => $pegawai->skjList(),
         ]);
 
         // 1. Create (Tahap 1 - 4 initialization)
@@ -629,7 +633,9 @@ class DashboardTest extends TestCase
     {
         $admin = User::where('role', 'admin')->first();
         $pegawai = Pegawai::first();
-        $pegawai->update(['skj_verifikasi' => ['SKJ 1', 'SKJ 2', 'SKJ 3', 'SKJ 4']]); // Only 4 verified
+        $skjItems = $pegawai->skjList();
+        $partialVerified = array_slice($skjItems, 0, max(0, count($skjItems) - 1));
+        $pegawai->update(['skj_verifikasi' => $partialVerified]); // Not all required SKJ verified yet
 
         $this->actingAs($admin);
 

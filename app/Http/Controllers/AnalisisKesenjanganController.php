@@ -113,7 +113,7 @@ class AnalisisKesenjanganController extends Controller
 
         $pegawai = Pegawai::where('nip', $validated['nip'])->firstOrFail();
         if (! $pegawai->hasCompletedTahapSatu()) {
-            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum lanjut ke Tahap 2.');
+            return back()->with('error', 'Tahap 1 belum selesai! Seluruh standar kompetensi yang diwajibkan harus diverifikasi oleh Admin sebelum lanjut ke Tahap 2.');
         }
 
         // Auto-assign ID_Monev matching the spreadsheet standard

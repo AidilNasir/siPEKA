@@ -90,7 +90,7 @@ class StandarKompetensiController extends Controller
     }
 
     /**
-     * Update SKJ (kewajiban kompetensi) globally for the Pegawai's jabatan (Admin only).
+     * Update SKJ (kewajiban kompetensi) for a Pegawai, with optional global sync per jabatan (Admin only).
      */
     public function updatePegawaiSkj(Request $request, Pegawai $pegawai): RedirectResponse
     {
@@ -100,28 +100,44 @@ class StandarKompetensiController extends Controller
 
         $validated = $request->validate([
             'standar_kompetensi_jabatan' => 'required|string',
+            'sync_jabatan' => 'nullable|boolean',
         ]);
 
         $newItems = array_values(array_filter(array_map('trim', explode(',', $validated['standar_kompetensi_jabatan']))));
 
-        // Berlaku global sesuai jenjang jabatan ASN
-        $sameJabatanPegawais = Pegawai::where('jabatan', $pegawai->jabatan)->get();
-        foreach ($sameJabatanPegawais as $itemPegawai) {
-            $existingVerified = is_array($itemPegawai->skj_verifikasi) ? $itemPegawai->skj_verifikasi : [];
-            $filteredVerified = array_values(array_intersect($existingVerified, $newItems));
+        if ($request->boolean('sync_jabatan')) {
+            $sameJabatanPegawais = Pegawai::where('jabatan', $pegawai->jabatan)->get();
+            foreach ($sameJabatanPegawais as $itemPegawai) {
+                $existingVerified = is_array($itemPegawai->skj_verifikasi) ? $itemPegawai->skj_verifikasi : [];
+                $filteredVerified = array_values(array_intersect($existingVerified, $newItems));
 
-            $itemPegawai->update([
-                'standar_kompetensi_jabatan' => $validated['standar_kompetensi_jabatan'],
-                'skj_verifikasi' => $filteredVerified,
+                $itemPegawai->update([
+                    'standar_kompetensi_jabatan' => $validated['standar_kompetensi_jabatan'],
+                    'skj_verifikasi' => $filteredVerified,
+                ]);
+            }
+
+            $nips = $sameJabatanPegawais->pluck('nip');
+            AnalisisKesenjangan::whereIn('nip', $nips)->update([
+                'standar_kompetensi' => $validated['standar_kompetensi_jabatan'],
             ]);
+
+            return redirect()->back(fallback: route('dashboard'))->with('success', 'Kewajiban kompetensi (SKJ) untuk jenjang jabatan "'.$pegawai->jabatan.'" berhasil diperbarui.');
         }
 
-        $nips = $sameJabatanPegawais->pluck('nip');
-        AnalisisKesenjangan::whereIn('nip', $nips)->update([
+        $existingVerified = is_array($pegawai->skj_verifikasi) ? $pegawai->skj_verifikasi : [];
+        $filteredVerified = array_values(array_intersect($existingVerified, $newItems));
+
+        $pegawai->update([
+            'standar_kompetensi_jabatan' => $validated['standar_kompetensi_jabatan'],
+            'skj_verifikasi' => $filteredVerified,
+        ]);
+
+        AnalisisKesenjangan::where('nip', $pegawai->nip)->update([
             'standar_kompetensi' => $validated['standar_kompetensi_jabatan'],
         ]);
 
-        return redirect()->back(fallback: route('dashboard'))->with('success', 'Kewajiban kompetensi (SKJ) untuk jenjang jabatan "'.$pegawai->jabatan.'" berhasil diperbarui secara global.');
+        return redirect()->back(fallback: route('dashboard'))->with('success', 'Kewajiban kompetensi (SKJ) untuk '.$pegawai->nama.' berhasil diperbarui.');
     }
 
     /**
@@ -220,7 +236,11 @@ class StandarKompetensiController extends Controller
             }
         }
 
-        $pegawai->update(['skj_verifikasi' => array_values(array_unique($verified))]);
+        $verifiedClean = array_values(array_intersect($allItems, array_unique($verified)));
+        $pegawai->update(['skj_verifikasi' => $verifiedClean]);
+        $totalRequired = count($allItems);
+        $verifiedCount = count($verifiedClean);
+        $tahap1Verified = $totalRequired > 0 && $verifiedCount >= $totalRequired;
 
         $buktiMap = SkjBukti::where('nip', $pegawai->nip)
             ->get()
@@ -237,14 +257,15 @@ class StandarKompetensiController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'skj_verifikasi' => array_values(array_unique($verified)),
-                'verified_count' => count(array_unique($verified)),
-                'tahap1_verified' => count(array_unique($verified)) >= 5,
+                'skj_verifikasi' => $verifiedClean,
+                'verified_count' => $verifiedCount,
+                'total_required' => $totalRequired,
+                'tahap1_verified' => $tahap1Verified,
                 'skj_buktis' => $buktiMap,
             ]);
         }
 
-        return redirect()->back(fallback: route('dashboard'))->with('success', 'Status verifikasi standar kompetensi '.$pegawai->nama.' diperbarui ('.count(array_unique($verified)).'/5 terverifikasi).');
+        return redirect()->back(fallback: route('dashboard'))->with('success', 'Status verifikasi standar kompetensi '.$pegawai->nama.' diperbarui ('.$verifiedCount.'/'.$totalRequired.' terverifikasi).');
     }
 
     /**

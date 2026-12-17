@@ -51,11 +51,14 @@ class DashboardController extends Controller
                 if (! empty($myPegawai->standar_kompetensi_jabatan)) {
                     $mySkjList = array_values(array_filter(array_map('trim', explode(',', $myPegawai->standar_kompetensi_jabatan))));
                 }
-                $mySkjVerified = is_array($myPegawai->skj_verifikasi) ? $myPegawai->skj_verifikasi : [];
+                $mySkjVerified = array_values(array_intersect(
+                    $mySkjList,
+                    is_array($myPegawai->skj_verifikasi) ? $myPegawai->skj_verifikasi : []
+                ));
                 $mySkjBuktis = SkjBukti::where('nip', $myPegawai->nip)->get()->keyBy('standar_kompetensi');
 
-                // Alur Siklus Tahapan Berurutan: 5 standar kompetensi wajib diverifikasi Admin
-                $tahap1Verified = count($mySkjVerified) >= 5;
+                // Alur Siklus Tahapan Berurutan: seluruh standar kompetensi yang ditentukan Admin wajib terverifikasi
+                $tahap1Verified = ! empty($mySkjList) && count($mySkjVerified) >= count($mySkjList);
                 $tahap2Ready = $tahap1Verified && $myAnalisis->isNotEmpty() && ! empty($myAnalisis->first()?->rencana_pengembangan);
                 $tahap3Ready = $tahap1Verified;
                 $tahap4Completed = $tahap1Verified && ($myRealisasiJp >= $myTargetJp);
@@ -137,9 +140,12 @@ class DashboardController extends Controller
                 $skjList = ! empty($p->standar_kompetensi_jabatan)
                     ? array_values(array_filter(array_map('trim', explode(',', $p->standar_kompetensi_jabatan))))
                     : [];
-                $skjVerifikasi = is_array($p->skj_verifikasi) ? $p->skj_verifikasi : [];
+                $skjVerifikasi = array_values(array_intersect(
+                    $skjList,
+                    is_array($p->skj_verifikasi) ? $p->skj_verifikasi : []
+                ));
                 $skjVerifiedCount = count($skjVerifikasi);
-                $tahap1Verified = $skjVerifiedCount >= 5;
+                $tahap1Verified = ! empty($skjList) && $skjVerifiedCount >= count($skjList);
                 $skjBuktisMap = $p->skjBuktis->mapWithKeys(fn (SkjBukti $b) => [
                     $b->standar_kompetensi => [
                         'id' => $b->id,

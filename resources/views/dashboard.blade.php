@@ -146,8 +146,8 @@
                 <span class="text-xs sm:text-sm font-bold text-slate-800">Daftar {{ count($mySkjList) }} Kewajiban Standar Kompetensi Jabatan (SKJ)</span>
             </div>
             <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold {{ count($mySkjVerified ?? []) >= 5 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
-                    {{ count($mySkjVerified ?? []) }} / 5 Terverifikasi Admin
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold {{ !empty($mySkjList) && count($mySkjVerified ?? []) >= count($mySkjList) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                    {{ count($mySkjVerified ?? []) }} / {{ count($mySkjList) }} Terverifikasi Admin
                 </span>
                 <span class="text-[11px] font-semibold text-slate-500">Jabatan: <strong class="text-slate-800">{{ $myPegawai->jabatan }}</strong></span>
             </div>
@@ -244,7 +244,7 @@
         <p class="text-xs text-slate-400 italic">Belum ada kewajiban standar kompetensi yang diinput oleh Administrator Kepegawaian.</p>
         @endif
         <p class="text-[10.5px] text-slate-400 italic pt-1">
-            * Unggah bukti pemenuhan (sertifikat/SKP/portofolio) pada setiap butir di atas. Minimal 5 standar kompetensi wajib diverifikasi Admin untuk membuka Tahap 2.
+            * Unggah bukti pemenuhan (sertifikat/SKP/portofolio) pada setiap butir di atas. Seluruh standar kompetensi yang ditentukan Admin wajib diverifikasi untuk menuntaskan Tahap 1.
         </p>
 
         <!-- Modal Upload Bukti SKJ Pegawai -->
@@ -729,12 +729,34 @@
                     this.selectedPegawai.tahap4_completed = data.tahap1_verified && this.selectedPegawai.has_analisis && (this.selectedPegawai.realisasi_jp >= this.selectedPegawai.target_jp);
                 }
             },
+            modalSkjItems: [''],
+            parseSkjToItems(raw) {
+                if (!raw) return [''];
+                const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
+                if (lines.length > 1) return lines;
+                const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+                return parts.length > 0 ? parts : [''];
+            },
+            get joinedModalSkj() {
+                return this.modalSkjItems.map(s => s.trim()).filter(Boolean).join(', ');
+            },
+            addModalSkjItem() {
+                this.modalSkjItems.push('');
+            },
+            removeModalSkjItem(idx) {
+                if (this.modalSkjItems.length > 1) {
+                    this.modalSkjItems.splice(idx, 1);
+                } else {
+                    this.modalSkjItems[0] = '';
+                }
+            },
             openCreate(nip) {
                 const p = this.pegawaiOptions.find(item => item.nip === nip) || this.selectedPegawai;
+                this.modalSkjItems = this.parseSkjToItems(p ? p.standar_kompetensi_jabatan : '');
                 this.formData = {
                     id: null,
                     nip: p ? p.nip : '',
-                    standar_kompetensi: p ? p.standar_kompetensi_jabatan : '',
+                    standar_kompetensi: this.joinedModalSkj,
                     kompetensi_saat_ini: '',
                     gap_kesenjangan: '',
                     rencana_pengembangan: 'Pelatihan Klasikal / Bimtek',
@@ -748,12 +770,14 @@
             openEdit(stage = 1) {
                 if (!this.selectedPegawai || !this.selectedPegawai.analisis) return;
                 this.formData = Object.assign({}, this.selectedPegawai.analisis);
+                this.modalSkjItems = this.parseSkjToItems(this.formData.standar_kompetensi);
                 this.activeStageTab = stage;
                 this.editModalOpen = true;
             },
             openView() {
                 if (!this.selectedPegawai || !this.selectedPegawai.analisis) return;
                 this.formData = Object.assign({}, this.selectedPegawai.analisis);
+                this.modalSkjItems = this.parseSkjToItems(this.formData.standar_kompetensi);
                 this.viewModalOpen = true;
             },
             openQuickJp() {
@@ -810,13 +834,13 @@
 
             <!-- Action Buttons for this ASN (Compact) -->
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <!-- When NO analisis yet: Button Create (Locked until 5 SKJ verified) -->
+                <!-- When NO analisis yet: Button Create (Locked until all required SKJ verified) -->
                 <template x-if="!selectedPegawai?.has_analisis">
                     <button 
                         type="button" 
                         :disabled="!selectedPegawai?.tahap1_verified"
                         @click="if (selectedPegawai?.tahap1_verified) openCreate(selectedPegawai?.nip)"
-                        :title="!selectedPegawai?.tahap1_verified ? 'Verifikasi minimal 5 standar kompetensi terlebih dahulu untuk lanjut ke Tahap 2' : 'Input Asesmen & Rencana Diklat (Tahap 2)'"
+                        :title="!selectedPegawai?.tahap1_verified ? 'Verifikasi seluruh standar kompetensi yang ditentukan terlebih dahulu untuk lanjut ke Tahap 2' : 'Input Asesmen & Rencana Diklat (Tahap 2)'"
                         :class="!selectedPegawai?.tahap1_verified ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-[#091E3A] hover:bg-[#0e2c54] text-white cursor-pointer shadow-xs'"
                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all"
                     >
@@ -894,9 +918,9 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <span 
                         class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
-                        :class="(selectedPegawai?.skj_verified_count || 0) >= 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                        :class="selectedPegawai?.tahap1_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
                     >
-                        <span x-text="(selectedPegawai?.skj_verified_count || 0) + ' / 5 Standar Terverifikasi'"></span>
+                        <span x-text="(selectedPegawai?.skj_verified_count || 0) + ' / ' + (selectedPegawai?.skj_list?.length || 0) + ' Standar Terverifikasi'"></span>
                     </span>
                     <span class="text-[11px] font-semibold text-slate-500">Jabatan: <strong class="text-slate-800" x-text="selectedPegawai?.jabatan"></strong></span>
                     <button 
@@ -1019,8 +1043,8 @@
                 <template x-if="!selectedPegawai?.skj_list || selectedPegawai?.skj_list.length === 0">
                     <p class="text-xs text-slate-400 italic">Belum ada kewajiban standar kompetensi yang diinput oleh Admin untuk pegawai ini.</p>
                 </template>
-                <p class="text-[10.5px] text-slate-500 italic" x-show="(selectedPegawai?.skj_verified_count || 0) < 5">
-                    * Minimal <strong>5 standar kompetensi</strong> wajib diinput dan diverifikasi oleh Admin agar Tahap 1 tuntas dan membuka tahap selanjutnya.
+                <p class="text-[10.5px] text-slate-500 italic" x-show="!selectedPegawai?.tahap1_verified">
+                    * Seluruh standar kompetensi yang ditentukan oleh Admin wajib diverifikasi agar Tahap 1 tuntas dan membuka tahap selanjutnya.
                 </p>
             </div>
 
@@ -1068,9 +1092,10 @@
                             </svg>
                             <span>Tambah Butir SKJ</span>
                         </button>
-                        <span class="text-[11px] font-medium text-slate-500">
-                            Berlaku global untuk seluruh <strong class="text-slate-700" x-text="selectedPegawai?.jabatan"></strong>
-                        </span>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="sync_jabatan" value="1" class="rounded border-slate-300 text-[#091E3A] focus:ring-indigo-500">
+                            <span>Terapkan juga ke semua pegawai jabatan <strong class="text-slate-700" x-text="selectedPegawai?.jabatan"></strong></span>
+                        </label>
                     </div>
 
                     <div class="flex items-center gap-2">
@@ -1308,14 +1333,16 @@
                             <span class="font-bold text-slate-800">Tahap 1: Verifikasi SKJ &amp; Asesmen Gap</span>
                         </div>
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Standar Kompetensi Jabatan (SKJ)</label>
-                            <textarea 
-                                name="standar_kompetensi" 
-                                x-model="formData.standar_kompetensi"
-                                rows="2" 
-                                placeholder="Standar kompetensi jabatan pegawai..." 
-                                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-indigo-500"
-                            ></textarea>
+                            <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ)</label>
+                            <input type="hidden" name="standar_kompetensi" :value="joinedModalSkj">
+                            <div class="space-y-2 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                                <template x-for="(skj, idx) in modalSkjItems" :key="idx">
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-[11px] shrink-0" x-text="idx + 1"></span>
+                                        <input type="text" x-model="modalSkjItems[idx]" readonly class="flex-1 px-3 py-1.5 text-xs bg-slate-50/60 border border-slate-200 rounded-xl text-slate-700 focus:outline-none">
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Kompetensi Saat Ini (Hasil Asesmen) *</label>
@@ -1465,8 +1492,16 @@
                     <!-- Tab 1: Verifikasi SKJ & Gap -->
                     <div x-show="activeStageTab === 1" class="space-y-3">
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Standar Kompetensi Jabatan (SKJ)</label>
-                            <textarea name="standar_kompetensi" x-model="formData.standar_kompetensi" rows="2" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500"></textarea>
+                            <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ)</label>
+                            <input type="hidden" name="standar_kompetensi" :value="joinedModalSkj">
+                            <div class="space-y-2 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                                <template x-for="(skj, idx) in modalSkjItems" :key="idx">
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-[11px] shrink-0" x-text="idx + 1"></span>
+                                        <input type="text" x-model="modalSkjItems[idx]" readonly class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none">
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Kompetensi Saat Ini (Eksisting) *</label>
@@ -1663,9 +1698,16 @@
 
                 <!-- Breakdown Info -->
                 <div class="mt-4 space-y-3">
-                    <div class="p-3.5 rounded-2xl border border-slate-100 bg-white">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Standar Kompetensi Jabatan (SKJ)</span>
-                        <p class="text-xs text-slate-700 leading-relaxed" x-text="formData.standar_kompetensi || '-'"></p>
+                    <div class="p-3.5 rounded-2xl border border-slate-100 bg-white space-y-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Standar Kompetensi Jabatan (SKJ)</span>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <template x-for="(skj, idx) in modalSkjItems" :key="idx">
+                                <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 border border-slate-100">
+                                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 text-sky-800 font-bold text-[10px] shrink-0" x-text="idx + 1"></span>
+                                    <span class="text-xs text-slate-700 font-medium" x-text="skj || '-'"></span>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                     <div class="p-3.5 rounded-2xl border border-slate-100 bg-white">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Kompetensi Saat Ini (Eksisting)</span>

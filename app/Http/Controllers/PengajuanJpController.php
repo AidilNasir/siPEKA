@@ -101,7 +101,7 @@ class PengajuanJpController extends Controller
 
         $pegawai = Pegawai::where('nip', $nip)->first();
         if ($pegawai && ! $pegawai->hasCompletedTahapSatu()) {
-            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum mengajukan klaim sertifikat JP.');
+            return back()->with('error', 'Tahap 1 belum selesai! Seluruh standar kompetensi yang diwajibkan harus diverifikasi oleh Admin sebelum mengajukan klaim sertifikat JP.');
         }
 
         // Auto link to latest gap analysis of the employee

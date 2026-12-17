@@ -22,18 +22,65 @@
         status: 'Belum Memenuhi',
         catatan: ''
     },
+    skjItems: [''],
+    parseSkjToItems(raw) {
+        if (!raw) return [''];
+        const lines = raw.split(/\r?\n/).map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
+        if (lines.length > 1) return lines;
+        const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+        return parts.length > 0 ? parts : [''];
+    },
+    get joinedSkjItems() {
+        return this.skjItems.map(s => s.trim()).filter(Boolean).join(', ');
+    },
+    addSkjItem() {
+        this.skjItems.push('');
+    },
+    removeSkjItem(idx) {
+        if (this.skjItems.length > 1) {
+            this.skjItems.splice(idx, 1);
+        } else {
+            this.skjItems[0] = '';
+        }
+    },
     onPegawaiChange(nip) {
         const found = this.pegawaiList.find(p => p.nip === nip);
         if (found) {
-            this.currentAnalisis.standar_kompetensi = found.standar_kompetensi_jabatan || '';
+            this.skjItems = this.parseSkjToItems(found.standar_kompetensi_jabatan || '');
+            this.currentAnalisis.standar_kompetensi = this.joinedSkjItems;
+        } else {
+            this.skjItems = [''];
+            this.currentAnalisis.standar_kompetensi = '';
         }
+    },
+    openCreate() {
+        this.currentAnalisis = {
+            id: null,
+            nip: this.selectedPegawaiNip || '',
+            standar_kompetensi: '',
+            kompetensi_saat_ini: '',
+            gap_kesenjangan: '',
+            rencana_pengembangan: 'Pelatihan Klasikal / Bimtek',
+            target_jp: 20,
+            jp_terealisasi: 0,
+            status: 'Belum Memenuhi',
+            catatan: ''
+        };
+        if (this.currentAnalisis.nip) {
+            this.onPegawaiChange(this.currentAnalisis.nip);
+        } else {
+            this.skjItems = [''];
+        }
+        this.createModalOpen = true;
     },
     openEdit(item) {
         this.currentAnalisis = Object.assign({}, item);
+        this.skjItems = this.parseSkjToItems(this.currentAnalisis.standar_kompetensi || '');
         this.editModalOpen = true;
     },
     openView(item) {
         this.currentAnalisis = Object.assign({}, item);
+        this.skjItems = this.parseSkjToItems(this.currentAnalisis.standar_kompetensi || '');
         this.viewModalOpen = true;
     }
 }" x-init="if (selectedPegawaiNip) { onPegawaiChange(selectedPegawaiNip); currentAnalisis.nip = selectedPegawaiNip; }">
@@ -213,7 +260,7 @@
             <div class="shrink-0 flex items-center justify-end">
                 <button 
                     type="button" 
-                    @click="createModalOpen = true"
+                    @click="openCreate()"
                     class="h-[38px] px-3.5 whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#091E3A] hover:bg-[#0e2c54] active:scale-[0.98] text-white text-[11.5px] font-bold shadow-md shadow-[#091E3A]/20 transition-all shrink-0 cursor-pointer"
                 >
                     <svg class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -429,14 +476,22 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Standar Kompetensi Jabatan (SKJ yang disyaratkan)</label>
-                    <textarea 
-                        name="standar_kompetensi" 
-                        x-model="currentAnalisis.standar_kompetensi"
-                        rows="2" 
-                        placeholder="Otomatis terisi dari SKJ pegawai yang dipilih..." 
-                        class="w-full px-3.5 py-2.5 border border-slate-200 bg-slate-50/70 rounded-xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:outline-none"
-                    ></textarea>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan (SKJ yang disyaratkan)</label>
+                    <input type="hidden" name="standar_kompetensi" :value="joinedSkjItems">
+                    <div class="space-y-2 p-3 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                        <template x-for="(skj, idx) in skjItems" :key="idx">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-[11px] shrink-0" x-text="idx + 1"></span>
+                                <input 
+                                    type="text" 
+                                    x-model="skjItems[idx]" 
+                                    readonly
+                                    placeholder="Otomatis terisi dari kewajiban SKJ pegawai..."
+                                    class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none"
+                                >
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <div>
@@ -521,8 +576,21 @@
                 @method('PUT')
 
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Standar Kompetensi Jabatan</label>
-                    <textarea name="standar_kompetensi" x-model="currentAnalisis.standar_kompetensi" rows="2" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:outline-none"></textarea>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Standar Kompetensi Jabatan</label>
+                    <input type="hidden" name="standar_kompetensi" :value="joinedSkjItems">
+                    <div class="space-y-2 p-3 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                        <template x-for="(skj, idx) in skjItems" :key="idx">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-[11px] shrink-0" x-text="idx + 1"></span>
+                                <input 
+                                    type="text" 
+                                    x-model="skjItems[idx]" 
+                                    readonly
+                                    class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none"
+                                >
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <div>
@@ -709,9 +777,16 @@
             <!-- Kompetensi & Gap Breakdown -->
             <div class="mt-4 space-y-3">
                 <!-- SKJ -->
-                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Standar Kompetensi Jabatan (SKJ)</span>
-                    <p class="text-xs text-slate-700 leading-relaxed" x-text="currentAnalisis.standar_kompetensi || '-'"></p>
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-white space-y-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Standar Kompetensi Jabatan (SKJ)</span>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <template x-for="(skj, idx) in skjItems" :key="idx">
+                            <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50/80 border border-slate-100">
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 text-sky-800 font-bold text-[10px] shrink-0" x-text="idx + 1"></span>
+                                <span class="text-xs text-slate-700 font-medium" x-text="skj || '-'"></span>
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <!-- Kompetensi Eksisting -->

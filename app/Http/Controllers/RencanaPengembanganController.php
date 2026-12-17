@@ -97,7 +97,7 @@ class RencanaPengembanganController extends Controller
 
         $pegawai = $analisis->pegawai;
         if ($pegawai && ! $pegawai->hasCompletedTahapSatu()) {
-            return back()->with('error', 'Tahap 1 belum selesai! Minimal 5 standar kompetensi wajib diverifikasi oleh Admin sebelum mencatat realisasi JP.');
+            return back()->with('error', 'Tahap 1 belum selesai! Seluruh standar kompetensi yang diwajibkan harus diverifikasi oleh Admin sebelum mencatat realisasi JP.');
         }
 
         $validated = $request->validate([
